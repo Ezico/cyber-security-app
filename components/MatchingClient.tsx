@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import CallUsButton from "./CallUsButton";
 import { useBrandedToast } from "./ToastProvider";
 import { supabaseAdmin } from "@/utils/supabase";
-import { supabase } from "@/lib/supabase";
+import { FaCalendarAlt } from "react-icons/fa";
 
 const MOCK_COMPANY = {
   id: "mock-company-1",
@@ -32,6 +32,7 @@ export default function Matching({
   const [recordId, setRecordId] = useState(recordIdFromURL);
   const [company, setCompany] = useState<any>(null);
   const [loadingCompany, setLoadingCompany] = useState(true);
+  const [hasSchedulingLink, setHasSchedulingLink] = useState(false);
 
   // Use our branded toast
   const { showSuccess, showError, showInfo } = useBrandedToast();
@@ -58,7 +59,7 @@ export default function Matching({
       const { data, error } = await supabaseAdmin
         .from("companies")
         .select(
-          "id, name, slug, logo_url, website_url, branding_colors, contact_email, contact_phone"
+          "id, name, slug, logo_url, website_url, branding_colors, contact_email, contact_phone, scheduling_link, scheduling_description"
         )
         .eq("slug", slug)
         .single();
@@ -72,6 +73,8 @@ export default function Matching({
         );
       } else {
         setCompany(data || MOCK_COMPANY);
+        // Check if company has a scheduling link
+        setHasSchedulingLink(!!data?.scheduling_link);
         showInfo(
           `Welcome to ${data?.name || MOCK_COMPANY.name}'s assessment`,
           data?.branding_colors || MOCK_COMPANY.branding_colors,
@@ -129,11 +132,11 @@ export default function Matching({
       const updatedData = {
         ...formData,
         schedule_call: formData.schedule_call === "yes",
-        submitted_at: new Date().toISOString(),
+        completed_at: new Date().toISOString(),
       };
 
-      console.log("Updating record with ID:", recordId);
-      const { error } = await supabase
+      // console.log("Updating record with ID:", recordId);
+      const { error } = await supabaseAdmin
         .from("assessments")
         .update(updatedData)
         .eq("id", recordId);
@@ -156,10 +159,10 @@ export default function Matching({
 
         // Track submission in analytics if needed
         try {
-          await supabase.from("assessment_submissions").insert({
+          await supabaseAdmin.from("assessment_submissions").insert({
             assessment_id: recordId,
             company_id: company?.id,
-            submitted_at: new Date().toISOString(),
+            // completed_at: new Date().toISOString(),
           });
         } catch (analyticsError) {
           console.error("Analytics error:", analyticsError);
@@ -473,25 +476,28 @@ export default function Matching({
                   </small>
                 </div>
 
-                <div className="md:col-span-2">
-                  <select
-                    name="schedule_call"
-                    value={formData.schedule_call}
-                    onChange={handleChange}
-                    required
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 bg-white focus:ring-2 focus:outline-none transition-all"
-                    style={{ focusRingColor: primaryColor }}
-                  >
-                    <option value="">Schedule a call</option>
-                    <option value="yes">
-                      Yes, I would like to schedule a call
-                    </option>
-                    <option value="no">No, not at the moment</option>
-                  </select>
-                  <small className="text-xs text-gray-500 block mt-2 text-left">
-                    Would you like to schedule a call with us?
-                  </small>
-                </div>
+                {/* Conditionally render Schedule a Call field */}
+                {hasSchedulingLink && (
+                  <div className="md:col-span-2">
+                    <select
+                      name="schedule_call"
+                      value={formData.schedule_call}
+                      onChange={handleChange}
+                      required
+                      className="w-full border border-gray-300 rounded-lg px-4 py-3 bg-white focus:ring-2 focus:outline-none transition-all"
+                      style={{ focusRingColor: primaryColor }}
+                    >
+                      <option value="">Schedule a call</option>
+                      <option value="yes">
+                        Yes, I would like to schedule a call
+                      </option>
+                      <option value="no">No, not at the moment</option>
+                    </select>
+                    <small className="text-xs text-gray-500 block mt-2 text-left">
+                      Would you like to schedule a call with us?
+                    </small>
+                  </div>
+                )}
 
                 <div className="md:col-span-2">
                   <button
@@ -512,14 +518,46 @@ export default function Matching({
                 </div>
               </form>
 
-              {showCallButton && (
-                <div className="mt-6">
-                  <CallUsButton
-                    title={"Schedule a call with us"}
-                    link={"https://cybercareerpaths.as.me/"}
-                  />
-                </div>
-              )}
+              {/* Updated Schedule a Call Button - Matches Settings Preview */}
+              {showCallButton &&
+                hasSchedulingLink &&
+                company?.scheduling_link && (
+                  <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <div className="flex items-start space-x-3">
+                      <div
+                        className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
+                        style={{ backgroundColor: `${primaryColor}20` }}
+                      >
+                        <FaCalendarAlt
+                          className="text-lg"
+                          style={{ color: primaryColor }}
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <h5 className="font-medium text-gray-900">
+                          Schedule a Call
+                        </h5>
+                        <p className="text-sm text-gray-600 mb-3">
+                          {company.scheduling_description ||
+                            "Schedule a call with our team to discuss your assessment results and career opportunities."}
+                        </p>
+                        <a
+                          href={company.scheduling_link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center px-4 py-2 rounded-lg transition-colors hover:shadow-lg"
+                          style={{
+                            backgroundColor: primaryColor,
+                            color: "white",
+                          }}
+                        >
+                          <FaCalendarAlt className="mr-2" />
+                          Book a Call
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                )}
             </div>
 
             {/* Results Section */}
@@ -774,8 +812,8 @@ export default function Matching({
       <footer className="bg-gray-900 py-6 mt-12">
         <div className="container mx-auto px-4 text-center">
           <p className="text-white text-sm">
-            © {new Date().getFullYear()} {company?.name} • Powered by
-            CyberShield
+            © {new Date().getFullYear()} {company?.name} • Powered by Cyber
+            Career Paths Finder
           </p>
           <p className="text-gray-400 text-xs mt-1">{company?.website_url}</p>
         </div>

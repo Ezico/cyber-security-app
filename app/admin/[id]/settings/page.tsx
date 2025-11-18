@@ -21,6 +21,8 @@ import {
 import { useParams } from "next/navigation";
 import CompanySettingsSkeleton from "@/components/CompanySettingsSkeleton";
 import CompanyNotFoundState from "@/components/CompanyNotFoundState ";
+import { sub } from "date-fns";
+import Link from "next/link";
 
 const CompanySettings = () => {
   const params = useParams(); // dynamic route param
@@ -66,6 +68,12 @@ const CompanySettings = () => {
           industry: data.industry,
           contactEmail: data.contact_email,
           contactPhone: data.contact_phone,
+          subscription_status: data.subscription_status,
+          stripe_customer_id: data.stripe_customer_id,
+          stripe_subscription_id: data.stripe_subscription_id,
+          subscription_plan: data.subscription_plan,
+          next_bill: data.next_bill,
+          // Add other fields as needed
         });
       }
       setLoading(false);
@@ -156,13 +164,13 @@ const CompanySettings = () => {
 
   const profileCompletion = () => {
     const fields = [
-      profile.name,
       profile.website,
       profile.industry,
       profile.logo,
-      profile.primaryColor,
-      profile.secondaryColor,
+      // profile.primaryColor,
+      // profile.secondaryColor,
       profile.contactEmail,
+      profile.subscription_status,
     ];
     const completed = fields.filter(
       (field) => field && field.trim() !== ""
@@ -269,7 +277,7 @@ const CompanySettings = () => {
                           onChange={(e) =>
                             handleProfileChange("name", e.target.value)
                           }
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
+                          className=" w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
                         />
                       </div>
                       <div>
@@ -278,7 +286,7 @@ const CompanySettings = () => {
                         </label>
                         <div className="flex">
                           <span className="inline-flex items-center px-3 bg-gray-100 border border-r-0 border-gray-300 rounded-l-lg text-gray-500 text-sm">
-                            cybershield.app/c/
+                            https://www.cybercareerpaths.co/c/
                           </span>
                           <input
                             type="text"
@@ -391,6 +399,7 @@ const CompanySettings = () => {
                               className="w-15 h-8 rounded border border-gray-300"
                               style={{
                                 width: "8px",
+                                borderWidth: "10px",
                                 borderColor: profile.primaryColor,
                               }}
                             ></div>
@@ -416,6 +425,7 @@ const CompanySettings = () => {
                               className="w-8 h-8 rounded border border-gray-300"
                               style={{
                                 borderColor: profile.secondaryColor,
+                                borderWidth: "10px",
                               }}
                             ></div>
                             <input
@@ -527,100 +537,30 @@ const CompanySettings = () => {
                     <div className="bg-gray-50 p-4 rounded-lg">
                       <div className="flex justify-between items-center mb-2">
                         <span className="text-xl font-bold text-gray-900">
-                          {subscription.plan}
+                          {profile?.subscription_plan || "Not Subscribed"}
                         </span>
                         <span
                           className={`px-2 py-1 text-xs font-medium rounded-full ${
-                            subscription.status === "Active"
+                            profile?.subscription_status === "Active"
                               ? "bg-green-100 text-green-800"
                               : "bg-yellow-100 text-yellow-800"
                           }`}
                         >
-                          {subscription.status}
+                          {profile?.subscription_status || "Inactive"}
                         </span>
                       </div>
                       <p className="text-sm text-gray-600">
-                        Expires: {subscription.expiryDate}
+                        Next Bill: {profile?.next_bill}
                       </p>
-                      <button className="mt-4 w-full bg-blue-800 text-white py-2 rounded-lg hover:bg-blue-900 transition-colors">
-                        Upgrade Plan
-                      </button>
+                      <Link href={`/admin/${slug}/billing`}>
+                        <button className="mt-4 w-full bg-blue-800 text-white py-2 rounded-lg hover:bg-blue-900 transition-colors">
+                          {profile?.stripe_subscription_id
+                            ? "Manage Subecription"
+                            : "Subscribe Now"}
+                        </button>
+                      </Link>
                     </div>
                   </div>
-
-                  {/* Payment Method */}
-                  <div>
-                    <h3 className="text-lg font-medium text-gray-900 mb-4">
-                      Payment Method
-                    </h3>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="font-medium">
-                          {subscription.paymentMethod.type}
-                        </span>
-                        <span className="text-sm text-gray-600">
-                          **** {subscription.paymentMethod.last4}
-                        </span>
-                      </div>
-                      <p className="text-sm text-gray-600">
-                        Expires {subscription.paymentMethod.expiry}
-                      </p>
-                      <button className="mt-4 w-full border border-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-50 transition-colors">
-                        Update Payment Method
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Billing Address */}
-                <div>
-                  <h3 className="text-lg font-medium text-gray-900 mb-4">
-                    Billing Address
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <input
-                      type="text"
-                      placeholder="Company Name"
-                      value={subscription.billingAddress.companyName}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
-                    />
-                    <input
-                      type="text"
-                      placeholder="VAT Number"
-                      value={subscription.billingAddress.vatNumber}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Address"
-                      value={subscription.billingAddress.address}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
-                    />
-                    <input
-                      type="text"
-                      placeholder="City"
-                      value={subscription.billingAddress.city}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
-                    />
-                    <input
-                      type="text"
-                      placeholder="State"
-                      value={subscription.billingAddress.state}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
-                    />
-                    <input
-                      type="text"
-                      placeholder="ZIP Code"
-                      value={subscription.billingAddress.zipCode}
-                      className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex justify-end pt-4 border-t">
-                  <button className="px-6 py-2 bg-blue-800 text-white rounded-lg hover:bg-blue-900 transition-colors">
-                    Save Billing Information
-                  </button>
                 </div>
               </div>
             )}
@@ -632,31 +572,6 @@ const CompanySettings = () => {
                   <h3 className="text-lg font-medium text-gray-900 mb-4">
                     Security Settings
                   </h3>
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-center p-4 border border-gray-200 rounded-lg">
-                      <div>
-                        <p className="font-medium">Two-Factor Authentication</p>
-                        <p className="text-sm text-gray-600">
-                          Add an extra layer of security to your account
-                        </p>
-                      </div>
-                      <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
-                        Enable 2FA
-                      </button>
-                    </div>
-
-                    <div className="flex justify-between items-center p-4 border border-gray-200 rounded-lg">
-                      <div>
-                        <p className="font-medium">Password</p>
-                        <p className="text-sm text-gray-600">
-                          Last changed 3 months ago
-                        </p>
-                      </div>
-                      <button className="px-4 py-2 bg-blue-800 text-white rounded-lg hover:bg-blue-900 transition-colors">
-                        Change Password
-                      </button>
-                    </div>
-                  </div>
                 </div>
 
                 {/* Danger Zone */}

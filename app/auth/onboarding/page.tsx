@@ -420,7 +420,7 @@ export default function Onboarding() {
               </label>
               <div className="flex">
                 <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500">
-                  cybershield.app/
+                  https://www.cybercareerpaths.co/
                 </span>
                 <input
                   type="text"
@@ -547,7 +547,7 @@ export default function Onboarding() {
                   <div>
                     <p className="text-gray-500">URL slug</p>
                     <p className="font-medium">
-                      cybershield.app/{companySlug || "—"}
+                      https://www.cybercareerpaths.co/{companySlug || "—"}
                     </p>
                   </div>
                   <div>

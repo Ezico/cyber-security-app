@@ -219,7 +219,7 @@ export default function NonTechnicalRoles() {
             </p>
             <div className="flex flex-col m-auto justify-center sm:flex-row gap-4">
               <Link href="/assessment">
-                <Button className="bg-[#0C1E56] hover:bg-[#0C1E56]/90">
+                <Button className="bg-[#0C1E56] text-white hover:bg-[#0C1E56]/90">
                   Take the Assessment
                 </Button>
               </Link>

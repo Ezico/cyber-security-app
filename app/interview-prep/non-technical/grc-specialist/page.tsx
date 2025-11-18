@@ -260,14 +260,14 @@ export default function GRCSpecialistInterview() {
               </p>
               <div className="space-y-4">
                 <Link href="/interview-prep/non-technical">
-                  <Button className="bg-[#0C1E56] hover:bg-[#0C1E56]/90 mr-4">
+                  <Button className="bg-[#0C1E56] text-white hover:bg-[#0C1E56]/90 mr-4">
                     Practice More Roles
                   </Button>
                 </Link>
                 <Link href="/results/non-technical/grc-specialist">
                   <Button
                     variant="outline"
-                    className="border-[#0C1E56] text-[#0C1E56] bg-transparent"
+                    className="border-[#0C1E56] text-white text-[#0C1E56] bg-transparent"
                   >
                     Back to Results
                   </Button>
@@ -350,7 +350,7 @@ export default function GRCSpecialistInterview() {
                   <Button
                     onClick={handleSubmit}
                     disabled={!answer.trim()}
-                    className="bg-[#0C1E56] hover:bg-[#0C1E56]/90"
+                    className="bg-[#0C1E56] text-white hover:bg-[#0C1E56]/90"
                   >
                     Submit Answer
                   </Button>
@@ -384,7 +384,7 @@ export default function GRCSpecialistInterview() {
 
                     <Button
                       onClick={nextQuestion}
-                      className="bg-[#0C1E56] hover:bg-[#0C1E56]/90 inline-flex items-center"
+                      className="bg-[#0C1E56] text-white hover:bg-[#0C1E56]/90 inline-flex items-center"
                     >
                       {currentQuestion < questions.length - 1
                         ? "Next Question"

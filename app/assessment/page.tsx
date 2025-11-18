@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -13,10 +13,26 @@ import {
 } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Lock,
+  Shield,
+  Star,
+  Zap,
+} from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/lib/supabase";
 import CallUsButton from "@/components/CallUsButton";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 
 type Question = {
   id: string;
@@ -34,11 +50,17 @@ type Section = {
 
 export default function AssessmentWithDB() {
   const router = useRouter();
+  const [hasPaid, setHasPaid] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [currentSection, setCurrentSection] = useState(0);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-
+  const params = useSearchParams();
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const sections = [
     {
       title: "Personality Assessment",
@@ -324,25 +346,90 @@ export default function AssessmentWithDB() {
   const questionsAnswered = Object.keys(answers).length;
   const progress = (questionsAnswered / totalQuestions) * 100;
 
-  // useEffect(() => {
-  //   const fetchSectionsWithQuestions = async () => {
-  //     const { data: sectionsData, error } = await supabase
-  //       .from("sections")
-  //       .select(
-  //         "id, title, description, questions(id, question_text, type, options)"
-  //       )
-  //       .order("title");
-  //     if (error) {
-  //       console.error("Error fetching sections:", error);
-  //       return;
-  //     }
+  useEffect(() => {
+    const verifyPayment = async () => {
+      const sessionId = params.get("session_id");
+      if (!sessionId) {
+        setLoading(false);
+        return;
+      }
 
-  //     setSections(sectionsData as Section[]);
-  //     console.log(sectionsData);
-  //   };
+      try {
+        const res = await fetch(`/api/payments?session_id=${sessionId}`);
 
-  //   fetchSectionsWithQuestions();
-  // }, []);
+        if (!res.ok) {
+          throw new Error(`Server error: ${res.status}`);
+        }
+
+        const { valid, error } = await res.json();
+
+        if (error) {
+          throw new Error(error);
+        }
+
+        if (valid) {
+          setHasPaid(true);
+          // Clear any existing errors on successful payment
+          setPaymentError(null);
+        } else {
+          setPaymentError(
+            "Invalid payment session. Please try purchasing the assessment again."
+          );
+        }
+      } catch (error) {
+        console.error("Payment verification error:", error);
+        setPaymentError(
+          error instanceof Error
+            ? `Payment verification failed: ${error.message}`
+            : "An unexpected error occurred while verifying your payment. Please try again."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+    verifyPayment();
+  }, [params]);
+
+  const handlePayment = async () => {
+    if (!email) return;
+
+    setIsProcessing(true);
+    setPaymentError(null); // Clear previous errors
+
+    try {
+      const res = await fetch("/api/stripe/assessment-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`Payment request failed: ${res.status}`);
+      }
+
+      const { url, error } = await res.json();
+
+      if (error) {
+        throw new Error(error);
+      }
+
+      if (!url) {
+        throw new Error("No payment URL received from server");
+      }
+
+      window.location.href = url;
+    } catch (error) {
+      console.error("Payment error:", error);
+      setPaymentError(
+        error instanceof Error
+          ? `Payment failed: ${error.message}. Please try again.`
+          : "An unexpected error occurred during payment. Please try again."
+      );
+      setIsPaymentModalOpen(false);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
   const handleAnswer = (value: string | string[]) => {
     if (currentQuestionData.multiSelect) {
@@ -523,6 +610,264 @@ export default function AssessmentWithDB() {
       setCurrentQuestion(sections[currentSection - 1].questions.length - 1);
     }
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0C1E56]"></div>
+      </div>
+    );
+  }
+
+  if (!hasPaid) {
+    return (
+      <>
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-12 px-4">
+          <div className="max-w-4xl mx-auto">
+            {/* Error Alert */}
+            {paymentError && (
+              <div className="mb-8">
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>
+                    {paymentError}
+                    <div className="mt-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPaymentError(null)}
+                        className="mr-2"
+                      >
+                        Dismiss
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => setIsPaymentModalOpen(true)}
+                      >
+                        Try Again
+                      </Button>
+                    </div>
+                  </AlertDescription>
+                </Alert>
+              </div>
+            )}
+
+            {/* Header */}
+            <header className="text-center mb-12">
+              <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-medium mb-4">
+                <Shield className="h-4 w-4" />
+                Professional Career Assessment
+              </div>
+              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+                Discover Your Perfect
+                <span className="text-[#0C1E56] block">
+                  Cybersecurity Career Path
+                </span>
+              </h1>
+              <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+                Take our comprehensive assessment and get personalized career
+                recommendations based on your skills, personality, and
+                experience.
+              </p>
+            </header>
+
+            {/* Benefits Grid */}
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+              <Card className="text-center p-6 border-2 border-transparent hover:border-blue-200 transition-all">
+                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Zap className="h-6 w-6 text-blue-600" />
+                </div>
+                <h3 className="font-semibold text-lg mb-2">
+                  15-Minute Assessment
+                </h3>
+                <p className="text-gray-600">
+                  Quick but comprehensive evaluation of your strengths
+                </p>
+              </Card>
+
+              <Card className="text-center p-6 border-2 border-transparent hover:border-blue-200 transition-all">
+                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Star className="h-6 w-6 text-green-600" />
+                </div>
+                <h3 className="font-semibold text-lg mb-2">
+                  Personalized Results
+                </h3>
+                <p className="text-gray-600">
+                  Get specific role recommendations tailored to you
+                </p>
+              </Card>
+
+              <Card className="text-center p-6 border-2 border-transparent hover:border-blue-200 transition-all">
+                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Check className="h-6 w-6 text-purple-600" />
+                </div>
+                <h3 className="font-semibold text-lg mb-2">
+                  Actionable Insights
+                </h3>
+                <p className="text-gray-600">
+                  Clear next steps to advance your cybersecurity career
+                </p>
+              </Card>
+            </div>
+
+            {/* Pricing Card */}
+            <div className="max-w-md mx-auto">
+              <Card className="relative overflow-hidden border-2 border-blue-200 shadow-xl">
+                <div className="absolute top-0 right-0 bg-[#0C1E56] text-white px-4 py-1 text-sm font-medium rounded-bl-lg">
+                  ONE-TIME FEE
+                </div>
+                <CardHeader className="text-center pb-4">
+                  <CardTitle className="text-2xl flex items-center justify-center gap-2">
+                    <Lock className="h-5 w-5" />
+                    Access Full Assessment
+                  </CardTitle>
+                  <CardDescription>
+                    One-time payment to take the assessment and receive your
+                    results
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="text-center space-y-4">
+                  <div className="flex items-baseline justify-center gap-1">
+                    <span className="text-4xl font-bold text-gray-900">
+                      $5.99
+                    </span>
+                    <span className="text-gray-600">per assessment</span>
+                  </div>
+
+                  <div className="space-y-3 text-left">
+                    <div className="flex items-center gap-3">
+                      <Check className="h-5 w-5 text-green-500" />
+                      <span className="text-sm">
+                        15-minute comprehensive assessment
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Check className="h-5 w-5 text-green-500" />
+                      <span className="text-sm">
+                        Personalized career recommendations
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Check className="h-5 w-5 text-green-500" />
+                      <span className="text-sm">
+                        Technical vs GRC role analysis
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Check className="h-5 w-5 text-green-500" />
+                      <span className="text-sm">Detailed results report</span>
+                    </div>
+                  </div>
+                </CardContent>
+                <CardFooter>
+                  <Button
+                    onClick={() => {
+                      setPaymentError(null); // Clear any previous errors
+                      setIsPaymentModalOpen(true);
+                    }}
+                    className="w-full py-6 text-lg bg-gradient-to-r from-[#0C1E56] to-[#9FB8CF] hover:from-[#0C1E56]/90 hover:to-[#9FB8CF]/90 text-white"
+                    size="lg"
+                  >
+                    <Zap className="mr-2 h-5 w-5" />
+                    Start Assessment - $5.99
+                  </Button>
+                </CardFooter>
+              </Card>
+
+              {/* Trust Indicators */}
+              <div className="text-center mt-6 space-y-2">
+                <div className="flex items-center justify-center gap-4 text-sm text-gray-600">
+                  <div className="flex items-center gap-1">
+                    <Shield className="h-4 w-4" />
+                    Secure Payment
+                  </div>
+                  <div>•</div>
+                  <div>One-time Fee</div>
+                </div>
+                <p className="text-xs text-gray-500">
+                  Join thousands of cybersecurity professionals who found their
+                  path
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Payment Modal */}
+        <Dialog open={isPaymentModalOpen} onOpenChange={setIsPaymentModalOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Lock className="h-5 w-5" />
+                Start Your Assessment
+              </DialogTitle>
+              <DialogDescription>
+                Enter your email to proceed with payment and begin your
+                cybersecurity career assessment.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email Address</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="your.email@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full"
+                />
+                <p className="text-xs text-gray-500">
+                  We'll send your assessment results to this email
+                </p>
+              </div>
+
+              <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span>Assessment Fee</span>
+                  <span className="font-semibold">$5.99</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span>Payment Type</span>
+                  <span className="text-blue-600 font-semibold">
+                    One-time payment
+                  </span>
+                </div>
+                <div className="text-xs text-gray-500 mt-2">
+                  Pay once to take this assessment and receive your personalized
+                  results
+                </div>
+              </div>
+
+              <Button
+                onClick={handlePayment}
+                disabled={!email || isProcessing}
+                className="w-full py-6 bg-gradient-to-r from-[#0C1E56] to-[#9FB8CF] hover:from-[#0C1E56]/90 hover:to-[#9FB8CF]/90"
+              >
+                {isProcessing ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    Processing...
+                  </>
+                ) : (
+                  <>
+                    <Lock className="mr-2 h-4 w-4" />
+                    Pay $5.99 & Start Assessment
+                  </>
+                )}
+              </Button>
+
+              <p className="text-xs text-center text-gray-500">
+                Secure payment processed by Stripe. Your data is protected and
+                never shared.
+              </p>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
 
   const canProceed =
     currentQuestionData &&

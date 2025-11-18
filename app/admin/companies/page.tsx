@@ -8,9 +8,7 @@ import {
   EllipsisIcon,
   GraduationCapIcon,
   Hourglass,
-  PauseCircle,
   SearchIcon,
-  Trash2,
   UserCog,
   Users,
 } from "lucide-react";

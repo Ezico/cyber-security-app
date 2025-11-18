@@ -1,32 +1,122 @@
-// app/admin/layout.tsx
-import type { ReactNode } from "react";
+"use client";
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
+import { useState, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  FaHome,
+  FaUsers,
+  FaCog,
+  FaCreditCard,
+  FaSignOutAlt,
+  FaBars,
+  FaTimes,
+  FaChevronRight,
+} from "react-icons/fa";
+import { signOut } from "@/utils/logout";
+import "./assessment-styles.css";
+import Link from "next/link";
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const pathname = usePathname();
+
+  // Check if mobile on mount and resize
+  useEffect(() => {
+    const checkIfMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+      if (window.innerWidth >= 768) {
+        setSidebarOpen(false);
+      }
+    };
+
+    checkIfMobile();
+    window.addEventListener("resize", checkIfMobile);
+
+    return () => {
+      window.removeEventListener("resize", checkIfMobile);
+    };
+  }, []);
+
+  // Close sidebar when route changes on mobile
+  useEffect(() => {
+    if (isMobile) {
+      setSidebarOpen(false);
+    }
+  }, [pathname, isMobile]);
+
+  // Logout handler
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await signOut();
+      // The redirect happens in the signOut function
+    } catch (error) {
+      console.error("Logout failed:", error);
+      setIsLoggingOut(false);
+      // Optional: Show error message to user
+    }
+  };
+
+  // Dynamic navigation with slug
+  const navigation = [
+    { name: "Dashboard", href: `/admin/`, icon: FaHome },
+    { name: "Companies", href: `/admin/companies`, icon: FaUsers },
+    {
+      name: "Logout",
+      href: "#",
+      icon: FaSignOutAlt,
+      onClick: handleLogout,
+      disabled: isLoggingOut,
+    },
+  ];
+
+  // Function to check if a link is active
+  const isLinkActive = (href: string) => {
+    if (href === `/admin/`) {
+      return pathname === `/admin/}`;
+    }
+    return pathname.startsWith(href);
+  };
+
   return (
-    <div className="flex ">
+    <div className="flex h-screen bg-gray-50">
+      {/* Mobile sidebar backdrop */}
+      {sidebarOpen && isMobile && (
+        <div
+          className="fixed inset-0 bg-gray-900 bg-opacity-50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <div className="sidebar fixed inset-y-0 left-0 w-64 bg-white shadow-lg z-10">
+      <div
+        className={`
+        fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0
+        ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
+      `}
+      >
         {/* Logo */}
-        <div className="flex items-center justify-center h-16 px-4 bg-primary">
-          <div className="flex items-center">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-8 w-8 text-white"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-              />
-            </svg>
-            <span className="ml-2 text-xl font-bold text-white">
-              CyberShield
+        <div className="flex items-center justify-between h-16 px-4 bg-primary lg:justify-center">
+          <Link href="/" className="flex items-center space-x-2">
+            <img src="/logo.jpg" alt="Logo" className="h-16 w-16" />
+            <span className="font-bold text-white text-lg">
+              Cyber Career Paths Finder
             </span>
-          </div>
+          </Link>
+
+          {/* Close button for mobile */}
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="lg:hidden p-2 rounded-md text-white hover:bg-primary-dark"
+          >
+            <FaTimes className="h-5 w-5" />
+          </button>
         </div>
 
         {/* Navigation */}
@@ -35,66 +125,106 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             Main
           </p>
 
-          <a
-            href="/admin"
-            className="nav-item active flex items-center px-4 py-3 text-primary rounded-lg"
-          >
-            <span className="ml-3">Dashboard</span>
-          </a>
+          {navigation.slice(0, 2).map((item) => {
+            const Icon = item.icon;
+            const isActive = isLinkActive(item.href);
 
-          <a
-            href="/admin/companies"
-            className="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg"
-          >
-            <span className="ml-3">Companies</span>
-          </a>
-
-          {/* <a
-            href="/admin/assessments"
-            className="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg"
-          >
-            <span className="ml-3">Assessments</span>
-          </a>
+            return (
+              <a
+                key={item.name}
+                href={item.href}
+                className={`nav-item flex items-center px-4 py-3 rounded-lg transition-colors ${
+                  isActive ? "active" : "text-gray-700 hover:bg-gray-100"
+                }`}
+              >
+                <Icon className="h-5 w-5" />
+                <span className="ml-3">{item.name}</span>
+              </a>
+            );
+          })}
 
           <div className="mt-8">
             <p className="text-xs uppercase text-gray-500 tracking-wider pl-3 mb-2">
               Settings
             </p>
-            <a
-              href="/admin/settings"
-              className="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg"
-            >
-              <span className="ml-3">Settings</span>
-            </a>
-            <a
-              href="/logout"
-              className="nav-item flex items-center px-4 py-3 text-gray-700 rounded-lg"
-            >
-              <span className="ml-3">Logout</span>
-            </a>
-          </div> */}
+
+            {navigation.slice(2).map((item) => {
+              const Icon = item.icon;
+              const isActive = isLinkActive(item.href);
+
+              // Special handling for logout button
+              if (item.name === "Logout") {
+                return (
+                  <button
+                    key={item.name}
+                    onClick={item.onClick}
+                    disabled={item.disabled}
+                    className={`nav-item flex items-center px-4 py-3 rounded-lg transition-colors w-full text-left ${
+                      item.disabled
+                        ? "text-gray-400 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-100"
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" />
+                    <span className="ml-3">
+                      {isLoggingOut ? "Logging out..." : item.name}
+                    </span>
+                    {isLoggingOut && (
+                      <div className="ml-auto w-4 h-4 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin"></div>
+                    )}
+                  </button>
+                );
+              }
+
+              return (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  className={`nav-item flex items-center px-4 py-3 rounded-lg transition-colors ${
+                    isActive ? "active" : "text-gray-700 hover:bg-gray-100"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                  <span className="ml-3">{item.name}</span>
+                </a>
+              );
+            })}
+          </div>
         </nav>
       </div>
 
       {/* Main Content */}
-      <div className="ml-64 flex-1 flex flex-col min-h-screen  bg-gray-50">
+      <div className="flex-1 flex flex-col min-h-screen lg:ml-0">
         {/* Topbar */}
-        <header className="bg-white shadow-sm">
-          <div className="flex items-center justify-between h-16 px-6">
-            <h1 className="text-xl font-semibold text-gray-900">
-              Dashboard Overview
-            </h1>
+        <header className="bg-white shadow-sm border-b border-gray-200">
+          <div className="flex items-center justify-between h-16 px-4 sm:px-6">
+            {/* Left side - Hamburger and Breadcrumb */}
+            <div className="flex items-center">
+              {/* Hamburger menu for mobile */}
+              <button
+                onClick={() => setSidebarOpen(true)}
+                className="lg:hidden p-2 rounded-md text-gray-600 hover:bg-gray-100 mr-3"
+              >
+                <FaBars className="h-5 w-5" />
+              </button>
+
+              {/* Breadcrumb */}
+            </div>
+
+            {/* Right side - User info */}
             <div className="flex items-center">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-semibold">
                 SA
               </div>
-              <span className="ml-2 text-gray-700">Super Admin</span>
+              <span className="ml-2 text-gray-700 hidden sm:block">
+                Super Admin
+              </span>
             </div>
           </div>
         </header>
 
         {/* Page Content */}
-        <main className="p-6">{children}</main>
+        <main className="flex-1 p-4 sm:p-6 overflow-auto">{children}</main>
       </div>
     </div>
   );

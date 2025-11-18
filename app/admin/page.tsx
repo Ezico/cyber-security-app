@@ -11,7 +11,9 @@ import {
   BarChart,
   Bar,
   ResponsiveContainer,
+  Legend,
 } from "recharts";
+import { FaMoneyBillWave } from "react-icons/fa";
 import AdminDashboardSkeleton from "@/components/AdminDashboardSkeleton";
 
 export default function AdminDashboard() {
@@ -41,15 +43,62 @@ export default function AdminDashboard() {
 
   const { kpis, charts } = data;
 
+  console.log("Dashboard data:", data);
+
+  // Custom tooltip for charts
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-white p-3 border border-gray-300 rounded shadow-lg">
+          <p className="font-semibold">{label}</p>
+          {payload.map((entry: any, index: number) => (
+            <p key={index} style={{ color: entry.color }}>
+              {entry.name}: {entry.value}
+            </p>
+          ))}
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className="main-content">
       <main className="p-6">
         {/* KPI Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          {/* Sales KPI Card */}
+          <div className="bg-white rounded-xl shadow-md p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">
+                  Monthly Revenue
+                </p>
+                <h2 className="text-3xl font-bold text-gray-900 mt-1">
+                  {new Intl.NumberFormat("en-US", {
+                    style: "currency",
+                    currency: "USD",
+                  }).format((kpis.totalSales || 0) / 100)}
+                </h2>
+                <p
+                  className={`text-sm mt-1 ${
+                    kpis.salesGrowth >= 0 ? "text-green-600" : "text-red-600"
+                  }`}
+                >
+                  {kpis.salesGrowth >= 0 ? "↗" : "↘"}
+                  {Math.abs(kpis.salesGrowth || 0)}% from last month
+                </p>
+              </div>
+              <div className="p-3 rounded-lg bg-green-100">
+                <FaMoneyBillWave className="text-green-600 text-2xl" />
+              </div>
+            </div>
+          </div>
+
           <KpiCard
             title="Total Companies"
-            value={kpis.totalCompanies}
-            growth={kpis.companiesGrowth}
+            value={kpis?.totalCompanies}
+            growth={kpis?.companiesGrowth}
             color="blue"
             icon={
               <svg
@@ -68,10 +117,11 @@ export default function AdminDashboard() {
               </svg>
             }
           />
+
           <KpiCard
             title="Total Users"
-            value={kpis.totalUsers}
-            growth={kpis.usersGrowth}
+            value={kpis?.totalUsers}
+            growth={kpis?.usersGrowth}
             color="green"
             icon={
               <svg
@@ -90,34 +140,11 @@ export default function AdminDashboard() {
               </svg>
             }
           />
+
           <KpiCard
-            title="Total Students"
-            value={kpis.totalStudents}
-            growth={kpis.studentsGrowth}
-            color="purple"
-            icon={
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6 text-purple-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path d="M12 14l9-5-9-5-9 5 9 5z" />
-                <path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"
-                />
-              </svg>
-            }
-          />
-          <KpiCard
-            title="Assessments"
-            value={kpis.completedAssessments}
-            growth={kpis.assessmentsGrowth}
+            title="Completed Assessments"
+            value={kpis?.completedAssessments}
+            growth={kpis?.assessmentsGrowth}
             color="orange"
             icon={
               <svg
@@ -140,48 +167,70 @@ export default function AdminDashboard() {
 
         {/* Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          <ChartCard title="Companies Growth">
+          {/* Companies Growth Chart */}
+          <ChartCard title="Companies Growth Over Time">
             <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={charts.companiesGrowth}>
+              <LineChart data={charts?.companiesGrowth}>
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" />
                 <YAxis />
-                <Tooltip />
+                <Tooltip content={<CustomTooltip />} />
+                <Legend />
                 <Line
                   type="monotone"
                   dataKey="total"
+                  name="Companies"
                   stroke="#3b82f6"
                   strokeWidth={2}
+                  activeDot={{ r: 8 }}
                 />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
 
-          <ChartCard title="Users by Company (Top 5)">
+          {/* Users by Company Chart */}
+          <ChartCard title="Top Companies by Assessment Count">
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={charts.usersByCompany}>
+              <BarChart data={charts?.usersByCompany}>
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="company_name" />
+                <XAxis
+                  dataKey="name"
+                  angle={-45}
+                  textAnchor="end"
+                  height={80}
+                  interval={0}
+                  fontSize={12}
+                />
                 <YAxis />
-                <Tooltip />
-                <Bar dataKey="total" fill="#10b981" />
+                <Tooltip content={<CustomTooltip />} />
+                <Legend />
+                <Bar
+                  dataKey="count"
+                  name="Assessments"
+                  fill="#10b981"
+                  radius={[4, 4, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
         </div>
 
+        {/* Assessments Over Time Chart */}
         <ChartCard title="Assessments Completed Over Time">
           <ResponsiveContainer width="100%" height={400}>
-            <LineChart data={charts.assessmentsOverTime}>
+            <LineChart data={charts?.assessmentsOverTime}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="month" />
               <YAxis />
-              <Tooltip />
+              <Tooltip content={<CustomTooltip />} />
+              <Legend />
               <Line
                 type="monotone"
-                dataKey="total"
+                dataKey="count"
+                name="Completed Assessments"
                 stroke="#f97316"
-                strokeWidth={2}
+                strokeWidth={3}
+                activeDot={{ r: 8 }}
               />
             </LineChart>
           </ResponsiveContainer>
@@ -190,14 +239,15 @@ export default function AdminDashboard() {
     </div>
   );
 }
+
 function formatNumber(value: number): string {
   if (value >= 1000000) {
-    return (value / 1000000).toFixed(1).replace(/\.0$/, "") + "M"; // 1M, 1.2M
+    return (value / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
   }
   if (value >= 1000) {
-    return (value / 1000).toFixed(1).replace(/\.0$/, "") + "k"; // 1k, 1.2k
+    return (value / 1000).toFixed(1).replace(/\.0$/, "") + "k";
   }
-  return value.toString(); // < 1000 stays as is
+  return value.toString();
 }
 
 function KpiCard({
@@ -240,8 +290,7 @@ function KpiCard({
               isPositive ? "text-green-600" : "text-red-600"
             }`}
           >
-            {isPositive ? "▲" : "▼"}{" "}
-            {formatNumber(Math.abs(growth).toFixed(1) as any)}%
+            {isPositive ? "▲" : "▼"} {Math.abs(growth).toFixed(1)}%
           </span>
           <span className="text-sm text-gray-500 ml-2">from last month</span>
         </div>

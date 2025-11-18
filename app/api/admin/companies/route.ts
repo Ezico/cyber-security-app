@@ -13,7 +13,7 @@ export async function GET() {
         created_at,
         subscription_plan,
         subscription_status,
-        trial_ends_at,
+        next_bill,
         contact_email
       `
     );

@@ -1,55 +1,107 @@
 // app/api/admin/dashboard/route.ts
 import { createAdminClient } from "@/utils/supabaseAdmin";
 import { NextResponse } from "next/server";
+import Stripe from "stripe";
 
-function calcGrowth(current: number, previous: number): number {
-  // If previous is not a finite number or zero -> return 0 (no growth calculable)
-  if (!Number.isFinite(previous) || previous === 0) return 0;
-  return ((current - previous) / previous) * 100;
-}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+  apiVersion: "2024-06-20",
+});
 
 export async function GET() {
   const supabase = createAdminClient();
 
   try {
-    // -----------------------
-    // Charts (leave RPCs as-is)
-    // -----------------------
-    const { data: companiesChartData, error: companiesChartErr } =
-      await supabase.rpc("companies_growth");
-    if (companiesChartErr) throw companiesChartErr;
+    // 🧭 Date Ranges (UTC)
+    const now = new Date();
+    const currentYear = now.getUTCFullYear();
+    const currentMonth = now.getUTCMonth();
 
-    const { data: usersByCompanyData, error: usersByCompanyErr } =
-      await supabase.rpc("users_by_company");
-    if (usersByCompanyErr) throw usersByCompanyErr;
+    // Current month ranges
+    const startOfCurrentMonth = new Date(
+      Date.UTC(currentYear, currentMonth, 1)
+    );
+    const endOfCurrentMonth = new Date(
+      Date.UTC(currentYear, currentMonth + 1, 0, 23, 59, 59)
+    );
 
-    const { data: assessmentsChartData, error: assessmentsChartErr } =
-      await supabase.rpc("assessments_over_time");
-    if (assessmentsChartErr) throw assessmentsChartErr;
+    // Last month ranges
+    const startOfLastMonth = new Date(
+      Date.UTC(currentYear, currentMonth - 1, 1)
+    );
+    const endOfLastMonth = new Date(
+      Date.UTC(currentYear, currentMonth, 0, 23, 59, 59)
+    );
+
+    // 🤑 STRIPE SALES DATA
+    let totalSalesCurrentMonth = 0;
+    let totalSalesLastMonth = 0;
+    let salesGrowthRate = 0;
+
+    try {
+      // Get current month revenue
+      const currentMonthInvoices = await stripe.invoices.list({
+        created: {
+          gte: Math.floor(startOfCurrentMonth.getTime() / 1000),
+        },
+        status: "paid",
+        limit: 100,
+      });
+
+      totalSalesCurrentMonth = currentMonthInvoices.data.reduce(
+        (sum, invoice) => sum + invoice.amount_paid,
+        0
+      );
+
+      // Get last month revenue
+      const lastMonthInvoices = await stripe.invoices.list({
+        created: {
+          gte: Math.floor(startOfLastMonth.getTime() / 1000),
+          lte: Math.floor(endOfLastMonth.getTime() / 1000),
+        },
+        status: "paid",
+        limit: 100,
+      });
+
+      totalSalesLastMonth = lastMonthInvoices.data.reduce(
+        (sum, invoice) => sum + invoice.amount_paid,
+        0
+      );
+
+      // Calculate growth rate
+      const calcGrowth = (current: number, previous: number) => {
+        if (!previous || previous === 0) return current > 0 ? 100 : 0;
+        return ((current - previous) / previous) * 100;
+      };
+
+      salesGrowthRate = calcGrowth(totalSalesCurrentMonth, totalSalesLastMonth);
+    } catch (stripeError) {
+      console.error("Stripe API error:", stripeError);
+    }
 
     // -----------------------
-    // KPI counts (coerce to numbers safely)
+    // 🧮 ALL-TIME COUNTS
     // -----------------------
-    // company totals
+
+    // Total Companies (All Time)
     const totalCompaniesResp = await supabase
       .from("companies")
       .select("*", { count: "exact", head: true });
     const totalCompanies = Number(totalCompaniesResp.count ?? 0);
 
-    // users totals
+    // Total Users (All Time)
     const totalUsersResp = await supabase
       .from("users")
       .select("*", { count: "exact", head: true });
     const totalUsers = Number(totalUsersResp.count ?? 0);
 
-    // students totals
+    // Total Students (All Time)
     const totalStudentsResp = await supabase
       .from("users")
       .select("*", { count: "exact", head: true })
       .eq("role", "student");
     const totalStudents = Number(totalStudentsResp.count ?? 0);
 
-    // completed assessments totals (use completed_at IS NOT NULL)
+    // Completed Assessments (All Time)
     const completedResp = await supabase
       .from("assessments")
       .select("*", { count: "exact", head: true })
@@ -57,73 +109,307 @@ export async function GET() {
     const completedAssessments = Number(completedResp.count ?? 0);
 
     // -----------------------
-    // Growth (previous month) - safe numeric coercion
+    // 📈 MONTHLY GROWTH CALCULATIONS
     // -----------------------
-    const now = new Date();
-    const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+    const calcGrowth = (
+      currentMonthCount: number,
+      previousMonthCount: number
+    ) => {
+      if (!previousMonthCount || previousMonthCount === 0) {
+        return currentMonthCount > 0 ? 100 : 0;
+      }
+      return (
+        ((currentMonthCount - previousMonthCount) / previousMonthCount) * 100
+      );
+    };
 
-    const companiesLastResp = await supabase
+    // Companies Growth (New companies this month vs last month)
+    const companiesCurrentMonthResp = await supabase
+      .from("companies")
+      .select("*", { count: "exact", head: true })
+      .gte("created_at", startOfCurrentMonth.toISOString())
+      .lte("created_at", endOfCurrentMonth.toISOString());
+    const companiesCurrentMonth = Number(companiesCurrentMonthResp.count ?? 0);
+
+    const companiesLastMonthResp = await supabase
       .from("companies")
       .select("*", { count: "exact", head: true })
       .gte("created_at", startOfLastMonth.toISOString())
       .lte("created_at", endOfLastMonth.toISOString());
-    const companiesLastMonth = Number(companiesLastResp.count ?? 0);
-    const companiesGrowthRate = calcGrowth(totalCompanies, companiesLastMonth);
+    const companiesLastMonth = Number(companiesLastMonthResp.count ?? 0);
 
-    const usersLastResp = await supabase
+    const companiesGrowthRate = calcGrowth(
+      companiesCurrentMonth,
+      companiesLastMonth
+    );
+
+    // Users Growth (New users this month vs last month)
+    const usersCurrentMonthResp = await supabase
+      .from("users")
+      .select("*", { count: "exact", head: true })
+      .gte("created_at", startOfCurrentMonth.toISOString())
+      .lte("created_at", endOfCurrentMonth.toISOString());
+    const usersCurrentMonth = Number(usersCurrentMonthResp.count ?? 0);
+
+    const usersLastMonthResp = await supabase
       .from("users")
       .select("*", { count: "exact", head: true })
       .gte("created_at", startOfLastMonth.toISOString())
       .lte("created_at", endOfLastMonth.toISOString());
-    const usersLastMonth = Number(usersLastResp.count ?? 0);
-    const usersGrowthRate = calcGrowth(totalUsers, usersLastMonth);
+    const usersLastMonth = Number(usersLastMonthResp.count ?? 0);
 
-    const studentsLastResp = await supabase
+    const usersGrowthRate = calcGrowth(usersCurrentMonth, usersLastMonth);
+
+    // Students Growth (New students this month vs last month)
+    const studentsCurrentMonthResp = await supabase
+      .from("users")
+      .select("*", { count: "exact", head: true })
+      .eq("role", "student")
+      .gte("created_at", startOfCurrentMonth.toISOString())
+      .lte("created_at", endOfCurrentMonth.toISOString());
+    const studentsCurrentMonth = Number(studentsCurrentMonthResp.count ?? 0);
+
+    const studentsLastMonthResp = await supabase
       .from("users")
       .select("*", { count: "exact", head: true })
       .eq("role", "student")
       .gte("created_at", startOfLastMonth.toISOString())
       .lte("created_at", endOfLastMonth.toISOString());
-    const studentsLastMonth = Number(studentsLastResp.count ?? 0);
-    const studentsGrowthRate = calcGrowth(totalStudents, studentsLastMonth);
+    const studentsLastMonth = Number(studentsLastMonthResp.count ?? 0);
 
-    const completedLastResp = await supabase
+    const studentsGrowthRate = calcGrowth(
+      studentsCurrentMonth,
+      studentsLastMonth
+    );
+
+    // Assessments Growth (Completed assessments this month vs last month)
+    const assessmentsCurrentMonthResp = await supabase
+      .from("assessments")
+      .select("*", { count: "exact", head: true })
+      .not("completed_at", "is", null)
+      .gte("completed_at", startOfCurrentMonth.toISOString())
+      .lte("completed_at", endOfCurrentMonth.toISOString());
+    const assessmentsCurrentMonth = Number(
+      assessmentsCurrentMonthResp.count ?? 0
+    );
+
+    const assessmentsLastMonthResp = await supabase
       .from("assessments")
       .select("*", { count: "exact", head: true })
       .not("completed_at", "is", null)
       .gte("completed_at", startOfLastMonth.toISOString())
       .lte("completed_at", endOfLastMonth.toISOString());
-    const completedLastMonth = Number(completedLastResp.count ?? 0);
-    const assessmentsGrowth = calcGrowth(
-      completedAssessments,
-      completedLastMonth
+    const assessmentsLastMonth = Number(assessmentsLastMonthResp.count ?? 0);
+
+    const assessmentsGrowthRate = calcGrowth(
+      assessmentsCurrentMonth,
+      assessmentsLastMonth
     );
 
     // -----------------------
-    // Return structured, numeric-safe response
+    // 📊 ASSESSMENTS OVER TIME CHART DATA (FIXED - 12 MONTHS)
+    // -----------------------
+
+    // Generate last 12 months including current month
+    const months = [];
+    const assessmentsChartData = [];
+
+    for (let i = 11; i >= 0; i--) {
+      const date = new Date(currentYear, currentMonth - i, 1);
+      const monthYear = date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+      });
+      months.push(monthYear);
+
+      // Initialize with 0 for all months
+      assessmentsChartData.push({
+        month: monthYear,
+        count: 0,
+      });
+    }
+
+    // Get completed assessments for the last 12 months
+    const twelveMonthsAgo = new Date(currentYear, currentMonth - 11, 1);
+    const { data: assessmentsOverTime, error: assessmentsOverTimeError } =
+      await supabase
+        .from("assessments")
+        .select("completed_at")
+        .not("completed_at", "is", null)
+        .gte("completed_at", twelveMonthsAgo.toISOString());
+
+    if (assessmentsOverTimeError) {
+      console.error(
+        "Error fetching assessments over time:",
+        assessmentsOverTimeError
+      );
+      throw assessmentsOverTimeError;
+    }
+
+    // Count assessments by month
+    assessmentsOverTime?.forEach((assessment) => {
+      const date = new Date(assessment.completed_at);
+      const monthYear = date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+      });
+
+      // Find and increment the count for this month
+      const monthData = assessmentsChartData.find((m) => m.month === monthYear);
+      if (monthData) {
+        monthData.count++;
+      }
+    });
+
+    // -----------------------
+    // 📊 COMPANIES GROWTH OVER TIME (FIXED - 12 MONTHS)
+    // -----------------------
+
+    const companiesChartData = [];
+
+    for (let i = 11; i >= 0; i--) {
+      const date = new Date(currentYear, currentMonth - i, 1);
+      const monthYear = date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+      });
+
+      companiesChartData.push({
+        month: monthYear,
+        total: 0,
+      });
+    }
+
+    // Get companies created in the last 12 months
+    const { data: companiesOverTime, error: companiesOverTimeError } =
+      await supabase
+        .from("companies")
+        .select("created_at")
+        .gte("created_at", twelveMonthsAgo.toISOString());
+
+    if (companiesOverTimeError) {
+      console.error(
+        "Error fetching companies over time:",
+        companiesOverTimeError
+      );
+      throw companiesOverTimeError;
+    }
+
+    // Count companies by month
+    companiesOverTime?.forEach((company) => {
+      const date = new Date(company.created_at);
+      const monthYear = date.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+      });
+
+      // Find and increment the count for this month
+      const monthData = companiesChartData.find((m) => m.month === monthYear);
+      if (monthData) {
+        monthData.total++;
+      }
+    });
+
+    // -----------------------
+    // 📊 TOP COMPANIES BY ASSESSMENT COUNT
+    // -----------------------
+
+    // Get assessments with company data
+    const { data: topCompaniesData, error: topCompaniesError } = await supabase
+      .from("assessments")
+      .select(
+        `
+        company_id,
+        companies!inner (
+          id,
+          name,
+          slug
+        )
+      `
+      )
+      .not("company_id", "is", null);
+
+    if (topCompaniesError) {
+      console.error("Error fetching top companies data:", topCompaniesError);
+      throw topCompaniesError;
+    }
+
+    // Count assessments per company
+    const companyAssessmentCounts: {
+      [key: string]: { name: string; slug: string; count: number };
+    } = {};
+
+    topCompaniesData?.forEach((assessment) => {
+      const companyId = assessment.company_id;
+      const companyName = assessment.companies?.name || "Unknown Company";
+      const companySlug = assessment.companies?.slug || "unknown";
+
+      if (companyAssessmentCounts[companyId]) {
+        companyAssessmentCounts[companyId].count++;
+      } else {
+        companyAssessmentCounts[companyId] = {
+          name: companyName,
+          slug: companySlug,
+          count: 1,
+        };
+      }
+    });
+
+    // Convert to array and sort by count (descending), then take top 5
+    const usersByCompanyData = Object.values(companyAssessmentCounts)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5)
+      .map((company) => ({
+        name: company.name,
+        count: company.count,
+        slug: company.slug,
+      }));
+
+    // -----------------------
+    // ✅ STRUCTURED RETURN
     // -----------------------
     return NextResponse.json({
       kpis: {
+        // All-time totals
         totalCompanies,
-        companiesGrowth: Number.isFinite(companiesGrowthRate)
-          ? companiesGrowthRate
-          : 0,
         totalUsers,
-        usersGrowth: Number.isFinite(usersGrowthRate) ? usersGrowthRate : 0,
         totalStudents,
-        studentsGrowth: Number.isFinite(studentsGrowthRate)
-          ? studentsGrowthRate
-          : 0,
         completedAssessments,
-        assessmentsGrowth: Number.isFinite(assessmentsGrowth)
-          ? assessmentsGrowth
-          : 0,
+
+        // Monthly growth percentages
+        companiesGrowth: Math.round(companiesGrowthRate),
+        usersGrowth: Math.round(usersGrowthRate),
+        studentsGrowth: Math.round(studentsGrowthRate),
+        assessmentsGrowth: Math.round(assessmentsGrowthRate),
+
+        // Monthly sales data
+        totalSales: totalSalesCurrentMonth,
+        salesGrowth: Math.round(salesGrowthRate),
+
+        // Monthly counts for debugging
+        monthlyStats: {
+          companies: {
+            current: companiesCurrentMonth,
+            previous: companiesLastMonth,
+          },
+          users: {
+            current: usersCurrentMonth,
+            previous: usersLastMonth,
+          },
+          students: {
+            current: studentsCurrentMonth,
+            previous: studentsLastMonth,
+          },
+          assessments: {
+            current: assessmentsCurrentMonth,
+            previous: assessmentsLastMonth,
+          },
+        },
       },
       charts: {
-        companiesGrowth: companiesChartData ?? [],
-        usersByCompany: usersByCompanyData ?? [],
-        assessmentsOverTime: assessmentsChartData ?? [],
+        companiesGrowth: companiesChartData,
+        usersByCompany: usersByCompanyData,
+        assessmentsOverTime: assessmentsChartData,
       },
     });
   } catch (err: any) {

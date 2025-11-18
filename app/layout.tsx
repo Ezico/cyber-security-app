@@ -19,6 +19,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Check if the current route is an assessment page
+
   return (
     <html className="text-slate-200" lang="en">
       <head>
@@ -43,7 +45,7 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" type="image/x-icon" />
       </head>
       <body className={inter.className}>
-        {/* <Navbar /> */}
+        <Navbar />
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

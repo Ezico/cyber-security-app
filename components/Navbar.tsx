@@ -32,8 +32,9 @@ export default function Navbar() {
               Assessment
             </Link>
             <CallUsButton
-              title={"Talk to an expert"}
-              link={"https://cybercareerpaths.as.me/"}
+              className="w-full bg-[#0C1E56] hover:bg-[#0C1E56]/90 text-[#ffffff] font-bold py-4 rounded-xl"
+              title={"Get Started"}
+              link={"/auth/sign-in"}
             />
           </div>
 

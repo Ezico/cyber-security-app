@@ -526,9 +526,8 @@ const AssessmentLandingPage = ({
           </h2>
           <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
             This assessment will help match your unique skills, interests, and
-            personality with ideal cybersecurity roles at {company?.name}. Your
-            results will provide personalized career recommendations and next
-            steps.
+            personality with ideal cybersecurity roles. Your results will
+            provide personalized career recommendations and next steps.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -1002,16 +1001,18 @@ const EnhancedAssessment = ({
                       key={option.value}
                       onClick={() => handleAnswer(option.value)}
                       className={`
-                        w-full text-left p-4 md:p-6 rounded-xl border-2 transition-all duration-200
-                        focus:outline-none focus:ring-4 focus:ring-opacity-30
-                        ${isSelected ? "ring-4 ring-opacity-30" : ""}
-                      `}
+  w-full text-left p-4 md:p-6 rounded-xl border-2 transition-all duration-200
+  focus:outline-none focus:ring-4
+  ${isSelected ? "ring-4" : ""}
+`}
                       style={{
                         borderColor: isSelected ? primaryColor : "#E5E7EB",
                         backgroundColor: isSelected
                           ? `${primaryColor}08`
                           : "transparent",
-                        ringColor: isSelected ? primaryColor : "transparent",
+                        boxShadow: `0 0 0 4px ${
+                          isSelected ? primaryColor + "50" : "transparent"
+                        }`,
                       }}
                       aria-checked={isSelected}
                       role={
@@ -1225,7 +1226,7 @@ export default function CompleteAssessmentFlow() {
 
   // Default CyberShield fallback
   const DEFAULT_COMPANY = {
-    name: "CyberShield",
+    name: "Cyber Career Paths Finder",
     logo_url: "/default-logo.png",
     branding_colors: {
       primary: "#0C1E56",
