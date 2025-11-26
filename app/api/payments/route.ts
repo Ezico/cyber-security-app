@@ -10,12 +10,30 @@ export async function GET(req: Request) {
   const session_id = searchParams.get("session_id");
 
   if (!session_id) {
-    return NextResponse.json({ valid: false });
+    return NextResponse.json({ valid: false, error: "No session ID provided" });
   }
 
-  const session = await stripe.checkout.sessions.retrieve(session_id);
+  try {
+    const session = await stripe.checkout.sessions.retrieve(session_id);
 
-  return NextResponse.json({
-    valid: session.payment_status === "paid",
-  });
+    return NextResponse.json({
+      valid: session.payment_status === "paid",
+    });
+  } catch (error) {
+    console.error("Error retrieving Stripe session:", error);
+
+    // Handle different types of Stripe errors
+    if (error instanceof Stripe.errors.StripeInvalidRequestError) {
+      return NextResponse.json({
+        valid: false,
+        error:
+          "Invalid payment session. Please try purchasing the assessment again.",
+      });
+    }
+
+    return NextResponse.json({
+      valid: false,
+      error: "Unable to verify payment. Please try again.",
+    });
+  }
 }

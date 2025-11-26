@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +14,7 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -33,6 +34,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 type Question = {
   id: string;
@@ -48,7 +50,7 @@ type Section = {
   questions: Question[];
 };
 
-export default function AssessmentWithDB() {
+function AssessmentContent() {
   const router = useRouter();
   const [hasPaid, setHasPaid] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -276,7 +278,10 @@ export default function AssessmentWithDB() {
             "Have you ever been responsible for any security-related tasks in your work?",
           options: [
             { value: "primary", label: "Yes, as a primary part of my role" },
-            { value: "secondary", label: "Yes, as a secondary responsibility" },
+            {
+              value: "secondary",
+              label: "Yes, as a secondary responsibility",
+            },
             {
               value: "minimal",
               label: "Minimally (following security policies)",
@@ -369,18 +374,17 @@ export default function AssessmentWithDB() {
 
         if (valid) {
           setHasPaid(true);
-          // Clear any existing errors on successful payment
           setPaymentError(null);
         } else {
           setPaymentError(
-            "Invalid payment session. Please try purchasing the assessment again."
+            "Payment not completed. Please complete your purchase to access the assessment."
           );
         }
       } catch (error) {
         console.error("Payment verification error:", error);
         setPaymentError(
           error instanceof Error
-            ? `Payment verification failed: ${error.message}`
+            ? error.message
             : "An unexpected error occurred while verifying your payment. Please try again."
         );
       } finally {
@@ -394,7 +398,7 @@ export default function AssessmentWithDB() {
     if (!email) return;
 
     setIsProcessing(true);
-    setPaymentError(null); // Clear previous errors
+    setPaymentError(null);
 
     try {
       const res = await fetch("/api/stripe/assessment-checkout", {
@@ -819,7 +823,7 @@ export default function AssessmentWithDB() {
                   className="w-full"
                 />
                 <p className="text-xs text-gray-500">
-                  We'll send your assessment results to this email
+                  We'll send your payment reciept to this email.
                 </p>
               </div>
 
@@ -1012,5 +1016,19 @@ export default function AssessmentWithDB() {
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function AssessmentWithDB() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0C1E56]"></div>
+        </div>
+      }
+    >
+      <AssessmentContent />
+    </Suspense>
   );
 }
