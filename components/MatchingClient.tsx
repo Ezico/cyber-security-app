@@ -183,7 +183,8 @@ export default function Matching({
   if (loadingCompany || !recordId) {
     return <MatchingSkeletonLoader />;
   }
-
+  // setCompany(MOCK_COMPANY);
+  console.log("Rendering Matching component with company:", company);
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       {/* Enhanced Header */}

@@ -847,7 +847,7 @@ function AssessmentContent() {
               <Button
                 onClick={handlePayment}
                 disabled={!email || isProcessing}
-                className="w-full py-6 bg-gradient-to-r from-[#0C1E56] to-[#9FB8CF] hover:from-[#0C1E56]/90 hover:to-[#9FB8CF]/90"
+                className="w-full py-6 bg-[#0C1E56] hover:bg-[#0C1E56]/90 text-white"
               >
                 {isProcessing ? (
                   <>
