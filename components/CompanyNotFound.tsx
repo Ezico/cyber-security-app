@@ -2,25 +2,52 @@
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
-const MOCK_COMPANY = {
-  id: "mock-company-1",
-  slug: "techcorp",
-  name: "TechCorp Inc.",
-  logo_url:
-    "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=100&h=100&fit=crop",
-  branding_colors: {
-    primary: "#07553B",
-    secondary: "#CED46A",
+// Site brand colours (used because there is no company branding to show).
+const BRAND = { primary: "#0C1E56", secondary: "#9FB8CF" };
+
+const COPY = {
+  not_found: {
+    title: "This assessment link isn't valid",
+    body: (id: string) => (
+      <>
+        We couldn&apos;t find a company with the link{" "}
+        <code className="bg-gray-100 px-2 py-1 rounded text-sm">/c/{id}</code>.
+      </>
+    ),
+    reasons: [
+      "There may be a typo in the link",
+      "The company may have changed its link",
+      "The company may no longer use Cyber Career Paths",
+    ],
   },
-  website_url: "https://techcorp.example",
+  inactive: {
+    title: "This assessment isn't available right now",
+    body: (_id: string) => (
+      <>
+        This company&apos;s career assessment is currently inactive. It will be
+        available again once the company reactivates its account.
+      </>
+    ),
+    reasons: [
+      "The company's account hasn't been activated yet",
+      "The company's subscription has ended or is paused",
+      "The company has temporarily turned off its assessment",
+    ],
+  },
 };
 
-export default function CompanyNotFound({ companyId }: { companyId?: string }) {
+export default function CompanyNotFound({
+  companyId,
+  reason = "not_found",
+}: {
+  companyId?: string;
+  reason?: "not_found" | "inactive";
+}) {
   const router = useRouter();
+  const copy = COPY[reason];
 
-  // Use default branding colors for error page
-  const primaryColor = MOCK_COMPANY.branding_colors.primary;
-  const secondaryColor = MOCK_COMPANY.branding_colors.secondary;
+  const primaryColor = BRAND.primary;
+  const secondaryColor = BRAND.secondary;
 
   const brandStyles = useMemo(
     () => ({
@@ -59,14 +86,10 @@ export default function CompanyNotFound({ companyId }: { companyId?: string }) {
               </svg>
             </div>
             <h2 className="text-2xl font-bold text-gray-900 mb-3">
-              This company assessment link is not available
+              {copy.title}
             </h2>
             <p className="text-gray-600 mb-4">
-              The company ID{" "}
-              <code className="bg-gray-100 px-2 py-1 rounded text-sm">
-                {companyId || "unknown"}
-              </code>{" "}
-              does not match any active company in our system.
+              {copy.body(companyId || "unknown")}
             </p>
           </div>
 
@@ -88,18 +111,12 @@ export default function CompanyNotFound({ companyId }: { companyId?: string }) {
                 Possible Reasons
               </h3>
               <ul className="text-gray-600 space-y-2 text-sm">
-                <li className="flex items-center">
-                  <span className="w-2 h-2 rounded-full bg-gray-400 mr-3"></span>
-                  The company link has expired
-                </li>
-                <li className="flex items-center">
-                  <span className="w-2 h-2 rounded-full bg-gray-400 mr-3"></span>
-                  The company assessment is no longer active
-                </li>
-                <li className="flex items-center">
-                  <span className="w-2 h-2 rounded-full bg-gray-400 mr-3"></span>
-                  There might be a typo in the URL
-                </li>
+                {copy.reasons.map((r) => (
+                  <li key={r} className="flex items-center">
+                    <span className="w-2 h-2 rounded-full bg-gray-400 mr-3"></span>
+                    {r}
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -122,7 +139,7 @@ export default function CompanyNotFound({ companyId }: { companyId?: string }) {
               <ul className="text-gray-600 space-y-2 text-sm">
                 <li className="flex items-center">
                   <span className="w-2 h-2 rounded-full bg-gray-400 mr-3"></span>
-                  Double-check the assessment link
+                  Double-check the link with whoever sent it
                 </li>
                 <li className="flex items-center">
                   <span className="w-2 h-2 rounded-full bg-gray-400 mr-3"></span>
@@ -130,7 +147,7 @@ export default function CompanyNotFound({ companyId }: { companyId?: string }) {
                 </li>
                 <li className="flex items-center">
                   <span className="w-2 h-2 rounded-full bg-gray-400 mr-3"></span>
-                  Return to our main platform
+                  Take our general career assessment instead
                 </li>
               </ul>
             </div>

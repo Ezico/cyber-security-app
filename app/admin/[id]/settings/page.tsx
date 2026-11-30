@@ -95,26 +95,31 @@ const CompanySettings = () => {
     setUploading(true);
     setMessage(null);
 
-    const filePath = `${slug}/${Date.now()}-${file.name}`;
-    const { error: uploadError } = await supabase.storage
-      .from("company-logos")
-      .upload(filePath, file, { upsert: true });
-
-    if (uploadError) {
-      console.error("Logo upload failed:", uploadError);
+    // Upload + save go through the server route (checks admin access).
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("slug", slug);
+    try {
+      const res = await fetch("/api/upload-logo", {
+        method: "POST",
+        body: formData,
+        credentials: "same-origin",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("Logo upload failed:", data.error);
+        showMessage(`❌ ${data.error || "Logo upload failed. Please try again."}`);
+      } else {
+        setProfile((prev: any) => ({ ...prev, logo: data.url }));
+        showMessage("✅ Logo uploaded and saved!");
+      }
+    } catch (err) {
+      console.error("Logo upload failed:", err);
       showMessage("❌ Logo upload failed. Please try again.");
+    } finally {
       setUploading(false);
-      return;
+      event.target.value = "";
     }
-
-    const {
-      data: { publicUrl },
-    } = supabase.storage.from("company-logos").getPublicUrl(filePath);
-
-    setProfile((prev: any) => ({ ...prev, logo: publicUrl }));
-    // handleSaveProfile();
-    setUploading(false);
-    showMessage("✅ Logo uploaded successfully!");
   };
 
   const handleSaveProfile = async () => {
@@ -122,39 +127,50 @@ const CompanySettings = () => {
     setSaving(true);
     setMessage(null);
 
-    const { error } = await supabase
-      .from("companies")
-      .update({
-        name: profile.name,
-        website_url: profile.website,
-        industry: profile.industry,
-        contact_email: profile.contactEmail,
-        contact_phone: profile.contactPhone,
-        branding_colors: {
-          primary: profile.primaryColor,
-          secondary: profile.secondaryColor,
-        },
-        logo_url: profile.logo || null,
-      })
-      .eq("slug", slug);
-
-    if (error) {
-      console.error("Error updating company:", error);
+    try {
+      const res = await fetch(`/api/company/${encodeURIComponent(slug)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          name: profile.name,
+          website_url: profile.website,
+          industry: profile.industry,
+          contact_email: profile.contactEmail,
+          contact_phone: profile.contactPhone,
+          branding_colors: {
+            primary: profile.primaryColor,
+            secondary: profile.secondaryColor,
+          },
+          logo_url: profile.logo || null,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("Error updating company:", data.error);
+        showMessage(`❌ ${data.error || "Failed to save changes."}`);
+      } else {
+        showMessage("✅ Changes saved successfully!");
+      }
+    } catch (err) {
+      console.error("Error updating company:", err);
       showMessage("❌ Failed to save changes.");
-    } else {
-      showMessage("✅ Changes saved successfully!");
+    } finally {
+      setSaving(false);
     }
-
-    setSaving(false);
   };
 
   const handleDeleteCompany = async () => {
-    const { error } = await supabase
-      .from("companies")
-      .delete()
-      .eq("slug", slug);
+    const res = await fetch(`/api/company/${encodeURIComponent(slug)}`, {
+      method: "DELETE",
+      credentials: "same-origin",
+    });
+    const error = res.ok
+      ? null
+      : (await res.json().catch(() => ({}))).error || res.statusText;
     if (error) {
       console.error("Error deleting company:", error);
+      showMessage(`❌ ${error}`);
     } else {
       console.log("Company deleted");
       setShowDeleteModal(false);

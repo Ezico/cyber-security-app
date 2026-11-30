@@ -1,19 +1,26 @@
 // app/api/stripe/checkout/route.ts
-import { NextResponse } from "next/server";
-import { createAdminClient } from "@/utils/supabaseAdmin";
+import { NextResponse, type NextRequest } from "next/server";
 import { stripe } from "@/utils/stripe";
+import { requireCompanyAdmin } from "@/utils/requireCompanyAdmin";
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
-    const {
-      successUrl,
-      cancelUrl,
-      slug,
-      priceId,
-      quantity = 1,
-    } = await req.json();
+    const { successUrl, cancelUrl, slug } = await req.json();
 
-    const supabase = createAdminClient();
+    // The plan price comes from server config, never from the browser.
+    const priceId = process.env.STRIPE_MONTHLY_PRICE_ID;
+    if (!priceId) {
+      return NextResponse.json(
+        { error: "Billing isn't configured (STRIPE_MONTHLY_PRICE_ID missing)" },
+        { status: 500 }
+      );
+    }
+    const quantity = 1;
+
+    // Only this company's admin (or a super admin) can start its checkout.
+    const auth = await requireCompanyAdmin(req, slug);
+    if (!auth.ok) return auth.response;
+    const supabase = auth.db;
 
     // fetch company
     const { data: company, error } = await supabase

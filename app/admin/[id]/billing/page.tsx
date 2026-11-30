@@ -62,7 +62,6 @@ const BillingPage = () => {
           slug,
           successUrl,
           cancelUrl,
-          priceId: "price_1SEIxFQn5TY65tsimTEbXIeT",
         }),
       });
 

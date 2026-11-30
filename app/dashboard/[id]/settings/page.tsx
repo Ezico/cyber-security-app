@@ -99,20 +99,28 @@ const CompanySettings = () => {
     formData.append("file", file);
     formData.append("slug", slug);
 
-    const res = await fetch("/api/upload-logo", {
-      method: "POST",
-      body: formData,
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      console.error("Logo upload failed:", data.error);
+    try {
+      const res = await fetch("/api/upload-logo", {
+        method: "POST",
+        body: formData,
+        credentials: "same-origin",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("Logo upload failed:", data.error);
+        showMessage(`❌ ${data.error || "Logo upload failed. Please try again."}`);
+      } else {
+        // The route also saves logo_url on the company, so it survives a refresh.
+        setProfile((prev: any) => ({ ...prev, logo: data.url }));
+        showMessage("✅ Logo uploaded and saved!");
+      }
+    } catch (err) {
+      console.error("Logo upload failed:", err);
       showMessage("❌ Logo upload failed. Please try again.");
-    } else {
-      setProfile((prev: any) => ({ ...prev, logo: data.url }));
-      showMessage("✅ Logo uploaded successfully!");
+    } finally {
+      setUploading(false);
+      event.target.value = ""; // allow re-selecting the same file
     }
-    setUploading(false);
   };
 
   const handleSaveProfile = async () => {
@@ -120,33 +128,41 @@ const CompanySettings = () => {
     setSaving(true);
     setMessage(null);
 
-    const { error } = await supabaseAdmin
-      .from("companies")
-      .update({
-        name: profile.name,
-        website_url: profile.website,
-        industry: profile.industry,
-        contact_email: profile.contactEmail,
-        contact_phone: profile.contactPhone,
-        branding_colors: {
-          primary: profile.primaryColor,
-          secondary: profile.secondaryColor,
-        },
-        logo_url: profile.logo || null,
-        // Save scheduling fields
-        scheduling_link: profile.schedulingLink,
-        scheduling_description: profile.schedulingDescription,
-      })
-      .eq("slug", slug);
-
-    if (error) {
-      console.error("Error updating company:", error);
+    // Saved through a server route that checks you're this company's admin
+    // (the browser's public key isn't allowed to write to companies).
+    try {
+      const res = await fetch(`/api/company/${encodeURIComponent(slug)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          name: profile.name,
+          website_url: profile.website,
+          industry: profile.industry,
+          contact_email: profile.contactEmail,
+          contact_phone: profile.contactPhone,
+          branding_colors: {
+            primary: profile.primaryColor,
+            secondary: profile.secondaryColor,
+          },
+          logo_url: profile.logo || null,
+          scheduling_link: profile.schedulingLink,
+          scheduling_description: profile.schedulingDescription,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.error("Error updating company:", data.error);
+        showMessage(`❌ ${data.error || "Failed to save changes."}`);
+      } else {
+        showMessage("✅ Changes saved successfully!");
+      }
+    } catch (err) {
+      console.error("Error updating company:", err);
       showMessage("❌ Failed to save changes.");
-    } else {
-      showMessage("✅ Changes saved successfully!");
+    } finally {
+      setSaving(false);
     }
-
-    setSaving(false);
   };
 
   const handleDeleteCompany = async () => {
@@ -167,10 +183,13 @@ const CompanySettings = () => {
       } = await supabase.auth.getUser();
 
       // Step 2: Delete the company from the database
-      const { error: deleteError } = await supabaseAdmin
-        .from("companies")
-        .delete()
-        .eq("slug", slug);
+      const res = await fetch(`/api/company/${encodeURIComponent(slug)}`, {
+        method: "DELETE",
+        credentials: "same-origin",
+      });
+      const deleteError = res.ok
+        ? null
+        : (await res.json().catch(() => ({}))).error || res.statusText;
 
       if (deleteError) {
         console.error("Error deleting company:", deleteError);
