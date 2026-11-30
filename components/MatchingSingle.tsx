@@ -1,10 +1,13 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
 import { useParams } from "next/navigation";
-import CallUsButton from "./CallUsButton";
 import { useBrandedToast } from "./ToastProvider";
-import { supabaseAdmin } from "@/utils/supabase";
-import { FaCalendarAlt } from "react-icons/fa";
+import {
+  FaCalendarAlt,
+  FaExternalLinkAlt,
+  FaArrowRight,
+  FaEnvelope,
+} from "react-icons/fa";
 
 const MOCK_COMPANY = {
   id: "mock-company-1",
@@ -15,7 +18,8 @@ const MOCK_COMPANY = {
     primary: "#0C1E56",
     secondary: "#9FB8CF",
   },
-  website_url: "https://techcorp.example",
+  website_url: "https://www.cybercareerpaths.co",
+  contact_page: "https://www.cybercareerpaths.co",
 };
 
 export default function Matching({
@@ -25,15 +29,13 @@ export default function Matching({
 }) {
   const { slug } = useParams();
   const [loading, setLoading] = useState(false);
-  const [showCallButton, setShowCallButton] = useState(false);
   const [assessmentResults, setAssessmentResults] = useState<any>(null);
   const [recordId, setRecordId] = useState(recordIdFromURL);
   const [company, setCompany] = useState<any>(null);
   const [loadingCompany, setLoadingCompany] = useState(true);
-  const [hasSchedulingLink, setHasSchedulingLink] = useState(false);
 
   // Use our branded toast
-  const { showSuccess, showError, showInfo } = useBrandedToast();
+  const { showSuccess, showError } = useBrandedToast();
 
   // Use company branding colors
   const primaryColor = company?.branding_colors?.primary || "#0C1E56";
@@ -43,6 +45,7 @@ export default function Matching({
     () => ({
       mainGradient: `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`,
       subtleGradient: `linear-gradient(135deg, ${primaryColor}15 0%, ${secondaryColor}15 100%)`,
+      hoverGradient: `linear-gradient(135deg, ${primaryColor}20 0%, ${secondaryColor}20 100%)`,
     }),
     [primaryColor, secondaryColor]
   );
@@ -56,7 +59,6 @@ export default function Matching({
         const parsedResults = JSON.parse(results);
         setAssessmentResults(parsedResults);
         console.log("Assessment results loaded:", parsedResults);
-        // Show success message with results
         showSuccess(
           `Welcome to your assessment results!`,
           MOCK_COMPANY.branding_colors
@@ -68,24 +70,29 @@ export default function Matching({
     }
   }, []);
 
-  const [formData, setFormData] = useState({
-    schedule_call: "",
-  });
+  const handleContactRedirect = () => {
+    // Track the click event
+    const contactClicks = JSON.parse(
+      localStorage.getItem("contactClicks") || "[]"
+    );
+    contactClicks.push({
+      timestamp: new Date().toISOString(),
+      userId: recordId || "anonymous",
+      source: "assessment_results",
+    });
+    localStorage.setItem("contactClicks", JSON.stringify(contactClicks));
 
-  const handleScheduleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const { value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      schedule_call: value,
-    }));
-    setShowCallButton(value === "yes");
+    // Open the contact page in a new tab
+    window.open(
+      company?.contact_page || "https://cybercareerpaths.as.me/",
+      "_blank"
+    );
   };
 
   if (loadingCompany || !recordId) {
     return <MatchingSkeletonLoader />;
   }
 
-  console.log("Rendering Matching component with company:", company);
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       {/* Enhanced Header */}
@@ -124,7 +131,7 @@ export default function Matching({
       </header>
 
       <main className="container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           {/* How We Match Section */}
           <div
             className="bg-white rounded-2xl shadow-sm overflow-hidden mb-8 border"
@@ -269,9 +276,9 @@ export default function Matching({
             </div>
           </div>
 
-          {/* Results Section - Now Visible by Default */}
+          {/* Results Section */}
           <div
-            className="bg-white rounded-2xl shadow-sm p-8 mb-6 border"
+            className="bg-white rounded-2xl shadow-sm p-8 mb-8 border"
             style={{
               borderColor: `${primaryColor}30`,
             }}
@@ -473,75 +480,160 @@ export default function Matching({
                 </p>
               </div>
             )}
+          </div>
 
-            {/* Optional Schedule a Call Section */}
-            {hasSchedulingLink && (
-              <div className="mt-8 pt-6 border-t border-gray-200">
-                <div className="text-center mb-4">
-                  <h4 className="font-semibold text-gray-900">
-                    Want to discuss your results?
+          {/* Contact Call-to-Action Section */}
+          <div
+            className="bg-white rounded-2xl shadow-sm p-8 mb-8 border"
+            style={{
+              borderColor: `${primaryColor}30`,
+            }}
+          >
+            <div className="text-center mb-6">
+              <div
+                className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3"
+                style={{
+                  backgroundColor: `${primaryColor}10`,
+                }}
+              >
+                <FaCalendarAlt
+                  className="w-8 h-8"
+                  style={{ color: primaryColor }}
+                />
+              </div>
+              <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                Ready to Start Your Cybersecurity Journey?
+              </h3>
+              <p className="text-gray-600 text-lg mb-4">
+                Explore our GRC Role-Based Training and career opportunities
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-8">
+              {/* Left Column: Benefits */}
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-4">
+                  What We Offer:
+                </h4>
+                <ul className="space-y-3">
+                  <li className="flex items-start">
+                    <div
+                      className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center mr-3 mt-1"
+                      style={{ backgroundColor: `${primaryColor}10` }}
+                    >
+                      <span style={{ color: primaryColor, fontSize: "12px" }}>
+                        ✓
+                      </span>
+                    </div>
+                    <span className="text-gray-700">
+                      <strong>GRC Role-Based Training</strong> - Specialized
+                      programs for Governance, Risk & Compliance
+                    </span>
+                  </li>
+                  <li className="flex items-start">
+                    <div
+                      className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center mr-3 mt-1"
+                      style={{ backgroundColor: `${primaryColor}10` }}
+                    >
+                      <span style={{ color: primaryColor, fontSize: "12px" }}>
+                        ✓
+                      </span>
+                    </div>
+                    <span className="text-gray-700">
+                      <strong>Personalized Career Pathing</strong> - Custom
+                      roadmap based on your assessment
+                    </span>
+                  </li>
+                  <li className="flex items-start">
+                    <div
+                      className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center mr-3 mt-1"
+                      style={{ backgroundColor: `${primaryColor}10` }}
+                    >
+                      <span style={{ color: primaryColor, fontSize: "12px" }}>
+                        ✓
+                      </span>
+                    </div>
+                    <span className="text-gray-700">
+                      <strong>Industry Certification Guidance</strong> - Prepare
+                      for recognized cybersecurity certifications
+                    </span>
+                  </li>
+                  <li className="flex items-start">
+                    <div
+                      className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center mr-3 mt-1"
+                      style={{ backgroundColor: `${primaryColor}10` }}
+                    >
+                      <span style={{ color: primaryColor, fontSize: "12px" }}>
+                        ✓
+                      </span>
+                    </div>
+                    <span className="text-gray-700">
+                      <strong>Mentorship & Support</strong> - Guidance from
+                      experienced cybersecurity professionals
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Right Column: Call-to-Action */}
+              <div className="flex flex-col items-center justify-center">
+                <div
+                  className="w-full p-6 rounded-xl mb-6 text-center"
+                  style={{ background: brandStyles.subtleGradient }}
+                >
+                  <h4 className="font-semibold text-gray-900 mb-3">
+                    Schedule Your Free Consultation
                   </h4>
-                  <p className="text-gray-600 mt-1">
-                    Schedule a call with our team to discuss your assessment
-                    results and career opportunities.
+                  <p className="text-gray-600 text-sm mb-4">
+                    Discuss your assessment results and explore our GRC training
+                    programs
                   </p>
+                  <button
+                    onClick={handleContactRedirect}
+                    className="inline-flex items-center justify-center w-full py-3 px-6 rounded-lg font-medium transition-all hover:shadow-lg text-white"
+                    style={{ backgroundColor: primaryColor }}
+                  >
+                    <FaCalendarAlt className="mr-2" />
+                    Book Your Consultation
+                    <FaExternalLinkAlt className="ml-2 text-sm" />
+                  </button>
                 </div>
 
-                <div className="max-w-md mx-auto">
-                  <select
-                    name="schedule_call"
-                    value={formData.schedule_call}
-                    onChange={handleScheduleChange}
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 bg-white focus:ring-2 focus:outline-none transition-all mb-4"
-                    style={{ focusRingColor: primaryColor }}
-                  >
-                    <option value="">Would you like to schedule a call?</option>
-                    <option value="yes">
-                      Yes, I would like to schedule a call
-                    </option>
-                    <option value="no">No, not at the moment</option>
-                  </select>
-
-                  {showCallButton && company?.scheduling_link && (
-                    <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                      <div className="flex items-start space-x-3">
-                        <div
-                          className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
-                          style={{ backgroundColor: `${primaryColor}20` }}
-                        >
-                          <FaCalendarAlt
-                            className="text-lg"
-                            style={{ color: primaryColor }}
-                          />
-                        </div>
-                        <div className="flex-1">
-                          <h5 className="font-medium text-gray-900">
-                            Schedule a Call
-                          </h5>
-                          <p className="text-sm text-gray-600 mb-3">
-                            {company.scheduling_description ||
-                              "Schedule a call with our team to discuss your assessment results and career opportunities."}
-                          </p>
-                          <a
-                            href={company.scheduling_link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center px-4 py-2 rounded-lg transition-colors hover:shadow-lg"
-                            style={{
-                              backgroundColor: primaryColor,
-                              color: "white",
-                            }}
-                          >
-                            <FaCalendarAlt className="mr-2" />
-                            Book a Call
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                <div className="text-center">
+                  <p className="text-sm text-gray-500 mb-2">
+                    Questions before scheduling?
+                  </p>
+                  <div className="flex justify-center space-x-4">
+                    <a
+                      href={`mailto:info@cybercareerpaths.com`}
+                      className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900"
+                    >
+                      <FaEnvelope className="mr-1" />
+                      Email Us
+                    </a>
+                  </div>
                 </div>
               </div>
-            )}
+            </div>
+
+            <div className="mt-8 pt-6 border-t border-gray-200 text-center">
+              <p className="text-sm text-gray-600 mb-4">
+                Our team is ready to help you transition into cybersecurity with
+                our proven training programs
+              </p>
+              <a
+                href={
+                  company?.contact_page || "https://cybercareerpaths.as.me/"
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center text-gray-700 hover:text-gray-900 font-medium"
+                onClick={handleContactRedirect}
+              >
+                View all available time slots
+                <FaArrowRight className="ml-2" />
+              </a>
+            </div>
           </div>
 
           <p className="text-sm text-gray-500 max-w-2xl mx-auto text-center mt-8">
@@ -559,13 +651,29 @@ export default function Matching({
             Career Paths Finder
           </p>
           <p className="text-gray-400 text-xs mt-1">{company?.website_url}</p>
+          <div className="mt-3 flex justify-center space-x-6">
+            <button
+              onClick={handleContactRedirect}
+              className="text-gray-400 hover:text-white text-sm flex items-center"
+            >
+              <FaCalendarAlt className="mr-1" />
+              Schedule Consultation
+            </button>
+            <a
+              href="mailto:info@cybercareerpaths.com"
+              className="text-gray-400 hover:text-white text-sm flex items-center"
+            >
+              <FaEnvelope className="mr-1" />
+              Email
+            </a>
+          </div>
         </div>
       </footer>
     </div>
   );
 }
 
-// Skeleton Loader Component (same as before)
+// Skeleton Loader Component
 const MatchingSkeletonLoader = () => (
   <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 animate-pulse">
     {/* Header Skeleton */}

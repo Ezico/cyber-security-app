@@ -1,20 +1,20 @@
 // middleware.ts
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { jwtVerify } from "jose";
 import { createClient } from "@supabase/supabase-js";
+import { createAdminClient } from "./utils/supabaseAdmin";
 
-const JWT_SECRET = new TextEncoder().encode(process.env.SUPABASE_JWT_SECRET!);
+// Regular client (anon) – used only for auth verification
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
 );
 
 export async function middleware(request: NextRequest) {
-  const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
-  const isDashboardRoute = request.nextUrl.pathname.startsWith("/dashboard");
+  const { pathname } = request.nextUrl;
 
-  if (!isAdminRoute && !isDashboardRoute) {
+  // Only protect /admin and /dashboard
+  if (!pathname.startsWith("/admin") && !pathname.startsWith("/dashboard")) {
     return NextResponse.next();
   }
 
@@ -22,40 +22,46 @@ export async function middleware(request: NextRequest) {
 
   if (!token) {
     const loginUrl = new URL("/auth/sign-in", request.url);
-    loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
+    loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
-    const userId = payload.sub;
-
-    if (!userId) {
-      throw new Error("No user ID in token");
+    // 1. Verify token with Supabase Auth
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser(token);
+    if (error || !user) {
+      throw new Error("Invalid or expired token");
     }
 
-    const { data: userData, error: dbError } = await supabase
+    // 2. Get user profile from YOUR `users` table – using ADMIN client (bypasses RLS)
+    const supabaseAdmin = createAdminClient(); // service role client
+    const { data: userData, error: dbError } = await supabaseAdmin
       .from("users")
       .select("role, company_id, full_name")
-      .eq("id", userId)
+      .eq("id", user.id)
       .single();
 
     if (dbError || !userData) {
-      throw new Error("User not found");
+      throw new Error("User not found in database");
     }
 
-    if (isAdminRoute && userData.role !== "super_admin") {
-      const unauthorizedUrl = new URL("/unauthorized", request.url);
-      return NextResponse.redirect(unauthorizedUrl);
+    // 3. Role-based access
+    if (pathname.startsWith("/admin") && userData.role !== "super_admin") {
+      return NextResponse.redirect(new URL("/unauthorized", request.url));
+    }
+    if (
+      pathname.startsWith("/dashboard") &&
+      userData.role !== "company_admin"
+    ) {
+      return NextResponse.redirect(new URL("/unauthorized", request.url));
     }
 
-    if (isDashboardRoute && userData.role !== "company_admin") {
-      const unauthorizedUrl = new URL("/unauthorized", request.url);
-      return NextResponse.redirect(unauthorizedUrl);
-    }
-
+    // 4. (Optional) Pass user info via headers
     const response = NextResponse.next();
-    response.headers.set("x-user-id", userId);
+    response.headers.set("x-user-id", user.id);
     response.headers.set("x-user-role", userData.role);
     if (userData.company_id) {
       response.headers.set("x-company-id", userData.company_id);
@@ -65,7 +71,7 @@ export async function middleware(request: NextRequest) {
   } catch (error) {
     console.error("Auth verification failed:", error);
     const loginUrl = new URL("/auth/sign-in", request.url);
-    loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
+    loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);
   }
 }

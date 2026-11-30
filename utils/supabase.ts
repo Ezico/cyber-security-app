@@ -1,12 +1,28 @@
 import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseServiceRoleKey =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFrYmh1d3B5d2xpbHF4ZWt4aGNkIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1MjQ1MDg4NiwiZXhwIjoyMDY4MDI2ODg2fQ._mKc_ZoMf2y0C5-905gwX2ddT_G6GFLY3G8CHQ5_6G8"!;
 
-if (!supabaseServiceRoleKey) {
-  throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY in environment variables");
+// Server: service-role key (bypasses RLS). Browser: public anon key (RLS applies).
+// The service-role key is read from a non-NEXT_PUBLIC_ env var, so Next.js never
+// inlines it into client JavaScript.
+const isServer = typeof window === "undefined";
+const key = isServer
+  ? process.env.SUPABASE_SERVICE_ROLE_KEY
+  : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl || !key) {
+  throw new Error(
+    isServer
+      ? "Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in environment variables"
+      : "Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY in environment variables"
+  );
 }
 
-// ✅ Full access, bypasses RLS. Use only in API routes or server code!
-export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey);
+// Server: full access, bypasses RLS. Browser: anon access governed by RLS.
+export const supabaseAdmin = createClient(
+  supabaseUrl,
+  key,
+  isServer
+    ? { auth: { persistSession: false, autoRefreshToken: false } }
+    : undefined
+);

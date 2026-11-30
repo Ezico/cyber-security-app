@@ -39,7 +39,7 @@ export default function Home() {
                   <Link href="/categories">
                     <Button
                       size="lg"
-                      className="bg-[#9FB8CF] hover:bg-[#9FB8CF]/90 text-[#0C1E56] font-bold text-lg px-8 py-4 rounded-xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105"
+                      className="bg-[#9FB8CF] w-full hover:bg-[#9FB8CF]/90 text-[#0C1E56] font-bold text-lg px-8 py-4 rounded-xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105"
                     >
                       Start Free Assessment
                     </Button>
@@ -305,7 +305,7 @@ export default function Home() {
             <Link href="/categories">
               <Button
                 size="lg"
-                className="bg-[#9FB8CF] hover:bg-[#9FB8CF]/90 text-[#0C1E56] font-bold text-lg px-8 py-4 rounded-xl"
+                className="bg-[#9FB8CF] w-full hover:bg-[#9FB8CF]/90 text-[#0C1E56] font-bold text-lg px-8 py-4 rounded-xl"
               >
                 Start Free Assessment
               </Button>

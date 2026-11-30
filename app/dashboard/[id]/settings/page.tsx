@@ -95,25 +95,24 @@ const CompanySettings = () => {
     setUploading(true);
     setMessage(null);
 
-    const filePath = `${slug}/${Date.now()}-${file.name}`;
-    const { error: uploadError } = await supabaseAdmin.storage
-      .from("company-logos")
-      .upload(filePath, file, { upsert: true });
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("slug", slug);
 
-    if (uploadError) {
-      console.error("Logo upload failed:", uploadError);
+    const res = await fetch("/api/upload-logo", {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      console.error("Logo upload failed:", data.error);
       showMessage("❌ Logo upload failed. Please try again.");
-      setUploading(false);
-      return;
+    } else {
+      setProfile((prev: any) => ({ ...prev, logo: data.url }));
+      showMessage("✅ Logo uploaded successfully!");
     }
-
-    const {
-      data: { publicUrl },
-    } = supabaseAdmin.storage.from("company-logos").getPublicUrl(filePath);
-
-    setProfile((prev: any) => ({ ...prev, logo: publicUrl }));
     setUploading(false);
-    showMessage("✅ Logo uploaded successfully!");
   };
 
   const handleSaveProfile = async () => {

@@ -744,10 +744,17 @@ const EnhancedAssessment = ({
       console.log("Attempting to save assessment data:", assessmentData);
 
       // Attempt to insert the assessment data
-      const { data, error } = await supabaseAdmin
-        .from("assessments")
-        .insert(assessmentData)
-        .select();
+      // (saved through a database function so visitors never need direct table access)
+      const { data, error } = await supabaseAdmin.rpc("submit_assessment", {
+        p_company_id: assessmentData.company_id,
+        p_personality: assessmentData.personality_responses,
+        p_skills: assessmentData.skills_responses,
+        p_experience: assessmentData.experience_responses,
+        p_recommended_role: assessmentData.recommended_role,
+        p_role_category: assessmentData.role_category,
+        p_match_score: assessmentData.match_score,
+        p_user_agent: assessmentData.user_agent,
+      });
 
       if (error) {
         console.error("Error saving assessment:", error);
@@ -768,7 +775,8 @@ const EnhancedAssessment = ({
         })
       );
 
-      const insertedId = data[0].id;
+      const insertedId = data as string; // submit_assessment returns the new id
+      if (!insertedId) throw new Error("Assessment was not saved");
       router.push(`/matching/${company.slug}?id=${insertedId}`);
       // console.log("Redirecting to matching page with ID:", insertedId);
     } catch (error) {

@@ -50,10 +50,16 @@ type Section = {
   questions: Question[];
 };
 
+// Payment gate switch. The $5.99 Stripe checkout is required unless
+// NEXT_PUBLIC_ASSESSMENT_PAYMENT_REQUIRED=false is set (useful for reviewing
+// the assessment locally without paying).
+const PAYMENT_REQUIRED =
+  process.env.NEXT_PUBLIC_ASSESSMENT_PAYMENT_REQUIRED !== "false";
+
 function AssessmentContent() {
   const router = useRouter();
-  const [hasPaid, setHasPaid] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [hasPaid, setHasPaid] = useState(!PAYMENT_REQUIRED);
+  const [loading, setLoading] = useState(PAYMENT_REQUIRED);
   const [currentSection, setCurrentSection] = useState(0);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
@@ -352,6 +358,7 @@ function AssessmentContent() {
   const progress = (questionsAnswered / totalQuestions) * 100;
 
   useEffect(() => {
+    if (!PAYMENT_REQUIRED) return;
     const verifyPayment = async () => {
       const sessionId = params.get("session_id");
       if (!sessionId) {
@@ -546,10 +553,16 @@ function AssessmentContent() {
       console.log("Attempting to save assessment data:", assessmentData);
 
       // Attempt to insert the assessment data
-      const { data, error } = await supabase
-        .from("assessments")
-        .insert(assessmentData)
-        .select();
+      const { data, error } = await supabase.rpc("submit_assessment", {
+        p_company_id: null,
+        p_personality: assessmentData.personality_responses,
+        p_skills: assessmentData.skills_responses,
+        p_experience: assessmentData.experience_responses,
+        p_recommended_role: assessmentData.recommended_role,
+        p_role_category: assessmentData.role_category,
+        p_match_score: assessmentData.match_score,
+        p_user_agent: assessmentData.user_agent,
+      });
 
       if (error) {
         console.error("Error saving assessment:", error);
@@ -570,8 +583,9 @@ function AssessmentContent() {
         })
       );
 
-      const insertedId = data[0].id;
-      router.push(`/matching?id=${insertedId}`);
+      const insertedId = data as string; // submit_assessment returns the new id
+      if (!insertedId) throw new Error("Assessment was not saved");
+      router.push(`/matching-single?id=${insertedId}`);
       // console.log("Redirecting to matching page with ID:", insertedId);
     } catch (error) {
       console.error("Unexpected error submitting assessment:", error);

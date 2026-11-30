@@ -2,10 +2,19 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import CallUsButton from "./CallUsButton";
+
+// Pages that render their own header, so the site navbar is hidden there.
+const HIDDEN_ON = ["/matching-single"];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+
+  if (HIDDEN_ON.some((p) => pathname === p || pathname?.startsWith(p + "/"))) {
+    return null;
+  }
 
   return (
     <nav className="bg-gray-900 text-white sticky top-0 z-50 shadow-md">

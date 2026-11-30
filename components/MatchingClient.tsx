@@ -136,10 +136,16 @@ export default function Matching({
       };
 
       // console.log("Updating record with ID:", recordId);
-      const { error } = await supabaseAdmin
-        .from("assessments")
-        .update(updatedData)
-        .eq("id", recordId);
+      // Saves contact details onto this result AND logs the submission, in one
+      // database function (visitors have no direct access to the assessments table).
+      const { error } = await supabaseAdmin.rpc("complete_assessment", {
+        p_assessment_id: recordId,
+        p_name: updatedData.name,
+        p_email: updatedData.email,
+        p_mobile_contact: updatedData.mobile_contact,
+        p_career_interest_duration: updatedData.career_interest_duration,
+        p_schedule_call: updatedData.schedule_call,
+      });
 
       if (error) {
         console.error("Update error:", error);
@@ -157,17 +163,7 @@ export default function Matching({
           company?.branding_colors
         );
 
-        // Track submission in analytics if needed
-        try {
-          await supabaseAdmin.from("assessment_submissions").insert({
-            assessment_id: recordId,
-            company_id: company?.id,
-            // completed_at: new Date().toISOString(),
-          });
-        } catch (analyticsError) {
-          console.error("Analytics error:", analyticsError);
-          // Don't show error to user for analytics failures
-        }
+        // (the submission analytics row is now written inside complete_assessment)
       }
     } catch (error) {
       console.error("Submission error:", error);
