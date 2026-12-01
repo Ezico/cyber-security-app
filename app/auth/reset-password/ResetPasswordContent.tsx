@@ -123,27 +123,27 @@ export default function ResetPasswordContent() {
   // Show invalid token state
   if (!isTokenValid) {
     return (
-      <div className="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen flex items-center justify-center p-4">
+      <div className="bg-[#F7F9FB] min-h-screen flex items-center justify-center p-4">
         <div className="bg-white rounded-xl card-shadow w-full max-w-md overflow-hidden fade-in">
           <div className="p-8 text-center">
             <div className="flex justify-center mb-6">
-              <div className="w-12 h-12 rounded-lg bg-red-100 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-red-100 flex items-center justify-center">
                 <XCircle className="h-6 w-6 text-red-600" />
               </div>
             </div>
 
-            <h1 className="text-2xl font-bold text-gray-800 mb-4">
+            <h1 className="font-display text-2xl font-extrabold text-[#0D1E56] mb-4">
               Invalid Reset Link
             </h1>
 
-            <p className="text-gray-600 mb-6">
+            <p className="text-slate-600 mb-6">
               {feedback ||
                 "This password reset link is invalid or has expired."}
             </p>
 
             <button
               onClick={() => router.push("/auth/forgot-password")}
-              className="w-full py-3 px-4 bg-primary text-white rounded-lg font-medium hover:bg-blue-800 transition-colors"
+              className="w-full py-3 px-4 bg-[#0D1E56] text-white rounded-lg font-medium hover:bg-[#162B70] transition-colors"
             >
               Request New Reset Link
             </button>
@@ -151,7 +151,7 @@ export default function ResetPasswordContent() {
             <div className="mt-6 text-center">
               <button
                 onClick={() => router.push("/auth/sign-in")}
-                className="text-primary font-medium hover:underline flex items-center justify-center"
+                className="text-[#0D1E56] font-medium hover:underline flex items-center justify-center"
               >
                 <ArrowLeft className="h-5 w-5 mr-1" />
                 Back to login
@@ -164,21 +164,21 @@ export default function ResetPasswordContent() {
   }
 
   return (
-    <div className="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div className="bg-[#F7F9FB] min-h-screen flex items-center justify-center p-4">
       <div className="bg-white rounded-xl card-shadow w-full max-w-md overflow-hidden fade-in">
         <div className="p-8">
           {/* Logo */}
           <div className="flex justify-center mb-6">
-            <div className="w-12 h-12 rounded-lg bg-primary flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-[#0D1E56] flex items-center justify-center">
               <Lock className="h-6 w-6 text-white" />
             </div>
           </div>
 
           {/* Header */}
-          <h1 className="text-2xl font-bold text-center text-gray-800 mb-2">
+          <h1 className="font-display text-2xl font-extrabold text-center text-[#0D1E56] mb-2">
             Create new password
           </h1>
-          <p className="text-gray-600 text-center mb-6">
+          <p className="text-slate-600 text-center mb-6">
             Your new password must meet the requirements below.
           </p>
 
@@ -186,7 +186,7 @@ export default function ResetPasswordContent() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* New Password */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 New password
               </label>
               <div className="relative">
@@ -194,16 +194,16 @@ export default function ResetPasswordContent() {
                   type={showPassword ? "text" : "password"}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                  className="w-full pl-10 pr-10 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-[#0D1E56]/10 focus:border-[#0D1E56]"
                   placeholder="••••••••"
                   required
                   disabled={!isTokenValid || loading}
                 />
-                <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                <Lock className="absolute left-3 top-3 h-5 w-5 text-slate-400" />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3 text-gray-400"
+                  className="absolute right-3 top-3 text-slate-400"
                   disabled={!isTokenValid || loading}
                 >
                   {showPassword ? (
@@ -217,7 +217,7 @@ export default function ResetPasswordContent() {
 
             {/* Confirm Password */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Confirm password
               </label>
               <div className="relative">
@@ -225,16 +225,16 @@ export default function ResetPasswordContent() {
                   type={showConfirm ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                  className="w-full pl-10 pr-10 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-[#0D1E56]/10 focus:border-[#0D1E56]"
                   placeholder="••••••••"
                   required
                   disabled={!isTokenValid || loading}
                 />
-                <Lock className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
+                <Lock className="absolute left-3 top-3 h-5 w-5 text-slate-400" />
                 <button
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute right-3 top-3 text-gray-400"
+                  className="absolute right-3 top-3 text-slate-400"
                   disabled={!isTokenValid || loading}
                 >
                   {showConfirm ? (
@@ -265,14 +265,14 @@ export default function ResetPasswordContent() {
             </div>
 
             {/* Password Requirements */}
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <p className="text-sm font-medium text-gray-700 mb-2">
+            <div className="bg-slate-50 p-4 rounded-lg">
+              <p className="text-sm font-medium text-slate-700 mb-2">
                 Password requirements:
               </p>
               <ul className="text-xs space-y-1">
                 <li
                   className={`flex items-center ${
-                    passwordChecks.length ? "text-green-600" : "text-gray-400"
+                    passwordChecks.length ? "text-green-600" : "text-slate-400"
                   }`}
                 >
                   {passwordChecks.length ? (
@@ -286,7 +286,7 @@ export default function ResetPasswordContent() {
                   className={`flex items-center ${
                     passwordChecks.uppercase
                       ? "text-green-600"
-                      : "text-gray-400"
+                      : "text-slate-400"
                   }`}
                 >
                   {passwordChecks.uppercase ? (
@@ -298,7 +298,7 @@ export default function ResetPasswordContent() {
                 </li>
                 <li
                   className={`flex items-center ${
-                    passwordChecks.number ? "text-green-600" : "text-gray-400"
+                    passwordChecks.number ? "text-green-600" : "text-slate-400"
                   }`}
                 >
                   {passwordChecks.number ? (
@@ -310,7 +310,7 @@ export default function ResetPasswordContent() {
                 </li>
                 <li
                   className={`flex items-center ${
-                    passwordChecks.special ? "text-green-600" : "text-gray-400"
+                    passwordChecks.special ? "text-green-600" : "text-slate-400"
                   }`}
                 >
                   {passwordChecks.special ? (
@@ -332,10 +332,10 @@ export default function ResetPasswordContent() {
             <button
               type="submit"
               disabled={!allValid || loading || !isTokenValid}
-              className={`w-full py-3 px-4 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary ${
+              className={`w-full py-3 px-4 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0D1E56] ${
                 allValid && isTokenValid
-                  ? "bg-primary text-white hover:bg-blue-800"
-                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                  ? "bg-[#0D1E56] text-white hover:bg-[#162B70]"
+                  : "bg-slate-300 text-slate-500 cursor-not-allowed"
               }`}
             >
               {loading ? "Resetting..." : "Reset password"}
@@ -346,7 +346,7 @@ export default function ResetPasswordContent() {
           <div className="mt-6 text-center">
             <button
               onClick={() => router.push("/auth/sign-in")}
-              className="text-primary font-medium hover:underline flex items-center justify-center"
+              className="text-[#0D1E56] font-medium hover:underline flex items-center justify-center"
               disabled={loading}
             >
               <ArrowLeft className="h-5 w-5 mr-1" />

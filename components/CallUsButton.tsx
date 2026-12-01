@@ -14,7 +14,7 @@ export default function CallUsButton({
     <Link href={link}>
       <Button
         size="lg"
-        className={`${className} w-full bg-[#0C1E56] hover:bg-[#0C1E56]/90 border-white text-white font-bold text-lg px-8 py-4 rounded-xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105 drop-shadow-xl`}
+        className={`w-full bg-[#0D1E56] hover:bg-[#162B70] text-white font-semibold text-base h-12 px-6 rounded-xl shadow-sm transition-colors ${className ?? ""}`}
       >
         {title}
       </Button>

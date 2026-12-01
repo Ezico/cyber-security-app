@@ -1,4 +1,6 @@
 "use client";
+import PageHeader from "@/components/site/PageHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -245,23 +247,14 @@ export default function PenetrationTesterInterview() {
 
   if (currentQuestion >= questions.length) {
     return (
-      <div className="flex flex-col min-h-screen">
-        <header className="bg-gradient-to-r from-[#0C1E56] to-[#9FB8CF] py-6">
-          <div className="container mx-auto px-4">
-            <h1 className="text-3xl md:text-4xl font-bold text-white text-center">
-              Penetration Tester Interview Prep
-            </h1>
-            <p className="text-white text-center mt-2">
-              Congratulations! You've completed all questions
-            </p>
-          </div>
-        </header>
+      <div className="flex flex-col min-h-screen bg-[#F7F9FB] text-slate-900">
+        <PageHeader back={{ href: "/interview-prep/technical", label: "Back to Technical Interview Prep" }} title="Penetration Tester Interview Prep" subtitle="Congratulations! You've completed all questions" />
 
-        <main className="flex-1 container mx-auto px-4 py-8">
+        <main className="flex-1 container mx-auto px-4 py-10">
           <div className="max-w-3xl mx-auto text-center">
             <div className="bg-green-50 border border-green-200 rounded-lg p-8 mb-8">
               <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-green-800 mb-4">
+              <h2 className="font-display text-2xl font-extrabold text-emerald-800 mb-4">
                 Interview Practice Complete!
               </h2>
               <p className="text-green-700 mb-6">
@@ -270,14 +263,14 @@ export default function PenetrationTesterInterview() {
               </p>
               <div className="space-y-4">
                 <Link href="/interview-prep/technical">
-                  <Button className="bg-[#0C1E56] hover:bg-[#0C1E56]/90 mr-4 text-white">
+                  <Button className="bg-[#0D1E56] hover:bg-[#0D1E56]/90 mr-4 text-white">
                     Practice More Roles
                   </Button>
                 </Link>
                 <Link href="/results/technical/penetration-tester">
                   <Button
                     variant="outline"
-                    className="border-[#0C1E56] text-[#0C1E56] bg-transparent"
+                    className="border-[#0D1E56] text-[#0D1E56] bg-transparent"
                   >
                     Back to Results
                   </Button>
@@ -287,12 +280,7 @@ export default function PenetrationTesterInterview() {
           </div>
         </main>
 
-        <footer className="bg-[#0C1E56] py-4">
-          <div className="container mx-auto px-4 text-center text-white text-sm">
-            © {new Date().getFullYear()} Cyber Career Paths Finder. All rights
-            reserved.
-          </div>
-        </footer>
+        <SiteFooter />
       </div>
     );
   }
@@ -300,32 +288,16 @@ export default function PenetrationTesterInterview() {
   const question = questions[currentQuestion];
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="bg-gradient-to-r from-[#0C1E56] to-[#9FB8CF] py-6">
-        <div className="container mx-auto px-4">
-          <h1 className="text-3xl md:text-4xl font-bold text-white text-center">
-            Penetration Tester Interview Prep
-          </h1>
-          <p className="text-white text-center mt-2">
-            Question {currentQuestion + 1} of {questions.length}
-          </p>
-        </div>
-      </header>
+    <div className="flex flex-col min-h-screen bg-[#F7F9FB] text-slate-900">
+      <PageHeader back={{ href: "/interview-prep/technical", label: "Back to Technical Interview Prep" }} title="Penetration Tester Interview Prep" subtitle={<>Question {currentQuestion + 1} of {questions.length}</>} />
 
-      <main className="flex-1 container mx-auto px-4 py-8">
+      <main className="flex-1 container mx-auto px-4 py-10">
         <div className="max-w-3xl mx-auto">
-          <Link
-            href="/interview-prep/technical"
-            className="inline-flex items-center text-[#0C1E56] hover:text-[#0C1E56]/80 mb-6"
-          >
-            <ArrowLeft className="h-4 w-4 mr-1" />
-            Back to Technical Interview Prep
-          </Link>
 
           <div className="mb-6">
-            <div className="w-full bg-gray-200 rounded-full h-2">
+            <div className="w-full bg-slate-200 rounded-full h-2">
               <div
-                className="bg-[#0C1E56] h-2 rounded-full transition-all duration-300"
+                className="bg-[#0D1E56] h-2 rounded-full transition-all duration-300"
                 style={{
                   width: `${((currentQuestion + 1) / questions.length) * 100}%`,
                 }}
@@ -333,17 +305,17 @@ export default function PenetrationTesterInterview() {
             </div>
           </div>
 
-          <Card className="shadow-lg mb-8">
-            <CardHeader className="bg-[#9FB8CF] border-b border-[#9FB8CF]/20">
+          <Card className="mb-8 overflow-hidden rounded-3xl border-slate-200 bg-white shadow-sm">
+            <CardHeader className="border-b border-slate-100 bg-[#F4F7FA]">
               <CardTitle className="text-xl">
                 Interview Question {currentQuestion + 1}
               </CardTitle>
-              <CardDescription className="text-black">
+              <CardDescription className="text-sm font-semibold text-[#5B7A99]">
                 {question.context}
               </CardDescription>
             </CardHeader>
             <CardContent className="p-6">
-              <h3 className="text-lg font-medium text-gray-800 mb-4">
+              <h3 className="font-display text-lg font-bold text-[#0D1E56] mb-4">
                 {question.question}
               </h3>
 
@@ -360,7 +332,7 @@ export default function PenetrationTesterInterview() {
                   <Button
                     onClick={handleSubmit}
                     disabled={!answer.trim()}
-                    className="bg-[#0C1E56] text-white hover:bg-[#0C1E56]/90"
+                    className="h-11 rounded-xl bg-[#0D1E56] px-5 font-semibold text-white hover:bg-[#162B70]"
                   >
                     Submit Answer
                   </Button>
@@ -394,7 +366,7 @@ export default function PenetrationTesterInterview() {
 
                     <Button
                       onClick={nextQuestion}
-                      className="bg-[#0C1E56] text-white hover:bg-[#0C1E56]/90 inline-flex items-center"
+                      className="inline-flex h-11 items-center rounded-xl bg-[#0D1E56] px-5 font-semibold text-white hover:bg-[#162B70]"
                     >
                       {currentQuestion < questions.length - 1
                         ? "Next Question"
@@ -409,12 +381,7 @@ export default function PenetrationTesterInterview() {
         </div>
       </main>
 
-      <footer className="bg-[#0C1E56] py-4">
-        <div className="container mx-auto px-4 text-center text-white text-sm">
-          © {new Date().getFullYear()} Cyber Career Paths Finder. All rights
-          reserved.
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

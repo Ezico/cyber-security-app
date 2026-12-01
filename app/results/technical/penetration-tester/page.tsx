@@ -1,4 +1,6 @@
 "use client";
+import PageHeader from "@/components/site/PageHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -21,37 +23,21 @@ import {
 
 export default function PenetrationTesterResult() {
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="bg-gradient-to-r from-[#0C1E56] to-[#9FB8CF] py-6">
-        <div className="container mx-auto px-4">
-          <h1 className="text-3xl md:text-4xl font-bold text-white text-center">
-            Cyber Career Paths Finder
-          </h1>
-          <p className="text-white text-center mt-2">
-            Your Personalized Results
-          </p>
-        </div>
-      </header>
+    <div className="flex flex-col min-h-screen bg-[#F7F9FB] text-slate-900">
+      <PageHeader back={{ href: "/matching", label: "Back to Matching" }} eyebrow="Your results" title="Your Personalized Results" />
 
-      <main className="flex-1 container mx-auto px-4 py-8">
+      <main className="flex-1 container mx-auto px-4 py-10">
         <div className="max-w-4xl mx-auto">
-          <Link
-            href="/matching"
-            className="inline-flex items-center text-[#0C1E56] hover:text-[#0C1E56]/80 mb-6"
-          >
-            <ArrowLeft className="h-4 w-4 mr-1" />
-            Back to Matching
-          </Link>
 
-          <Card className="shadow-lg mb-8">
-            <CardHeader className="bg-[#9FB8CF] border-b border-[#9FB8CF]/20">
+          <Card className="mb-8 overflow-hidden rounded-3xl border-slate-200 bg-white shadow-sm">
+            <CardHeader className="border-b border-slate-100 bg-[#F4F7FA]">
               <div className="flex items-center gap-3">
-                <Terminal className="h-8 w-8 text-[#0C1E56]" />
+                <Terminal className="h-11 w-11 shrink-0 rounded-2xl bg-[#0D1E56] p-2.5 text-white" />
                 <div>
                   <CardTitle className="text-2xl text-black">
                     Penetration Tester
                   </CardTitle>
-                  <CardDescription className="text-black">
+                  <CardDescription className="text-sm font-semibold text-[#5B7A99]">
                     Your Secondary Technical Role Match
                   </CardDescription>
                 </div>
@@ -60,10 +46,10 @@ export default function PenetrationTesterResult() {
             <CardContent className="p-6">
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-medium text-gray-800 mb-2">
+                  <h3 className="font-display text-lg font-bold text-[#0D1E56] mb-2">
                     Why This Role Matches You
                   </h3>
-                  <p className="text-gray-600">
+                  <p className="text-slate-600">
                     Your assessment shows strong analytical thinking and a
                     methodical approach to problem-solving. Your curiosity about
                     how systems work and preference for hands-on learning makes
@@ -74,49 +60,49 @@ export default function PenetrationTesterResult() {
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-4">
-                  <div className="bg-[#9FB8CF]/10 p-4 rounded-lg">
-                    <h4 className="font-medium text-gray-800 mb-2">
+                  <div className="rounded-2xl bg-[#F4F7FA] p-5">
+                    <h4 className="font-semibold text-slate-900 mb-2">
                       Your Strengths for This Role
                     </h4>
-                    <ul className="space-y-1 text-gray-600">
+                    <ul className="space-y-1 text-slate-600">
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Methodical problem-solving approach</span>
                       </li>
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Strong analytical mindset</span>
                       </li>
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Curiosity about system vulnerabilities</span>
                       </li>
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Attention to detail</span>
                       </li>
                     </ul>
                   </div>
 
-                  <div className="bg-[#9FB8CF]/10 p-4 rounded-lg">
-                    <h4 className="font-medium text-gray-800 mb-2">
+                  <div className="rounded-2xl bg-[#F4F7FA] p-5">
+                    <h4 className="font-semibold text-slate-900 mb-2">
                       Learning Style Match
                     </h4>
-                    <p className="text-gray-600 mb-2">
+                    <p className="text-slate-600 mb-2">
                       As someone who learns best through hands-on practice,
                       you'll excel in penetration testing where you can:
                     </p>
-                    <ul className="space-y-1 text-gray-600">
+                    <ul className="space-y-1 text-slate-600">
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Practice on real systems and environments</span>
                       </li>
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Learn through trial and experimentation</span>
                       </li>
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Build skills through practical challenges</span>
                       </li>
                     </ul>
@@ -127,26 +113,26 @@ export default function PenetrationTesterResult() {
           </Card>
 
           <Tabs defaultValue="skills" className="mb-8">
-            <TabsList className="grid grid-cols-3 bg-[#9FB8CF] font-bold text-[#0C1E56]">
-              <TabsTrigger value="skills">Key Skills</TabsTrigger>
-              <TabsTrigger value="certifications">Certifications</TabsTrigger>
-              <TabsTrigger value="plan">30-Day Plan</TabsTrigger>
+            <TabsList className="grid h-auto w-full grid-cols-3 rounded-2xl bg-white p-1 ring-1 ring-slate-200">
+              <TabsTrigger className="rounded-xl py-2 font-semibold text-slate-500 data-[state=active]:bg-[#0D1E56] data-[state=active]:text-white data-[state=active]:shadow-none" value="skills">Key Skills</TabsTrigger>
+              <TabsTrigger className="rounded-xl py-2 font-semibold text-slate-500 data-[state=active]:bg-[#0D1E56] data-[state=active]:text-white data-[state=active]:shadow-none" value="certifications">Certifications</TabsTrigger>
+              <TabsTrigger className="rounded-xl py-2 font-semibold text-slate-500 data-[state=active]:bg-[#0D1E56] data-[state=active]:text-white data-[state=active]:shadow-none" value="plan">30-Day Plan</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="skills" className="p-4 border rounded-md mt-2">
-              <h3 className="text-lg font-medium text-gray-800 mb-4 flex items-center">
-                <BookOpen className="h-5 w-5 mr-2 text-[#0C1E56]" />
+            <TabsContent value="skills" className="mt-3 rounded-3xl border border-slate-200 bg-white p-6">
+              <h3 className="font-display text-lg font-bold text-[#0D1E56] mb-4 flex items-center">
+                <BookOpen className="h-5 w-5 mr-2 text-[#0D1E56]" />
                 Essential Skills to Develop
               </h3>
 
               <div className="space-y-4">
                 <div>
-                  <h4 className="font-medium text-gray-700">
+                  <h4 className="font-semibold text-slate-800">
                     Technical Skills
                   </h4>
-                  <ul className="mt-2 space-y-2 text-gray-600">
+                  <ul className="mt-2 space-y-2 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">1.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">1.</span>
                       <div>
                         <span className="font-medium">
                           Network Security and Protocols
@@ -158,7 +144,7 @@ export default function PenetrationTesterResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">2.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">2.</span>
                       <div>
                         <span className="font-medium">
                           Web Application Security
@@ -170,7 +156,7 @@ export default function PenetrationTesterResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">3.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">3.</span>
                       <div>
                         <span className="font-medium">
                           Operating System Security
@@ -182,7 +168,7 @@ export default function PenetrationTesterResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">4.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">4.</span>
                       <div>
                         <span className="font-medium">
                           Scripting and Programming
@@ -197,10 +183,10 @@ export default function PenetrationTesterResult() {
                 </div>
 
                 <div>
-                  <h4 className="font-medium text-gray-700">Soft Skills</h4>
-                  <ul className="mt-2 space-y-2 text-gray-600">
+                  <h4 className="font-semibold text-slate-800">Soft Skills</h4>
+                  <ul className="mt-2 space-y-2 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">1.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">1.</span>
                       <div>
                         <span className="font-medium">Report Writing</span>
                         <p className="text-sm">
@@ -210,7 +196,7 @@ export default function PenetrationTesterResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">2.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">2.</span>
                       <div>
                         <span className="font-medium">Ethical Mindset</span>
                         <p className="text-sm">
@@ -220,7 +206,7 @@ export default function PenetrationTesterResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">3.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">3.</span>
                       <div>
                         <span className="font-medium">
                           Client Communication
@@ -238,19 +224,19 @@ export default function PenetrationTesterResult() {
 
             <TabsContent
               value="certifications"
-              className="p-4 border rounded-md mt-2"
+              className="mt-3 rounded-3xl border border-slate-200 bg-white p-6"
             >
-              <h3 className="text-lg font-medium text-gray-800 mb-4 flex items-center">
-                <Award className="h-5 w-5 mr-2 text-[#0C1E56]" />
+              <h3 className="font-display text-lg font-bold text-[#0D1E56] mb-4 flex items-center">
+                <Award className="h-5 w-5 mr-2 text-[#0D1E56]" />
                 Recommended Certifications
               </h3>
 
               <div className="space-y-4">
-                <div className="bg-[#9FB8CF]/10 p-4 rounded-lg">
-                  <h4 className="font-medium text-gray-800">Entry-Level</h4>
-                  <ul className="mt-2 space-y-3 text-gray-600">
+                <div className="rounded-2xl bg-[#F4F7FA] p-5">
+                  <h4 className="font-semibold text-slate-900">Entry-Level</h4>
+                  <ul className="mt-2 space-y-3 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">→</span>
                       <div>
                         <span className="font-medium">CompTIA PenTest+</span>
                         <p className="text-sm">
@@ -260,7 +246,7 @@ export default function PenetrationTesterResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">→</span>
                       <div>
                         <span className="font-medium">eLearnSecurity eJPT</span>
                         <p className="text-sm">
@@ -272,11 +258,11 @@ export default function PenetrationTesterResult() {
                   </ul>
                 </div>
 
-                <div className="bg-[#9FB8CF]/10 p-4 rounded-lg">
-                  <h4 className="font-medium text-gray-800">Intermediate</h4>
-                  <ul className="mt-2 space-y-3 text-gray-600">
+                <div className="rounded-2xl bg-[#F4F7FA] p-5">
+                  <h4 className="font-semibold text-slate-900">Intermediate</h4>
+                  <ul className="mt-2 space-y-3 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">→</span>
                       <div>
                         <span className="font-medium">
                           Certified Ethical Hacker (CEH)
@@ -288,7 +274,7 @@ export default function PenetrationTesterResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">→</span>
                       <div>
                         <span className="font-medium">
                           GIAC Penetration Tester (GPEN)
@@ -302,11 +288,11 @@ export default function PenetrationTesterResult() {
                   </ul>
                 </div>
 
-                <div className="bg-[#9FB8CF]/10 p-4 rounded-lg">
-                  <h4 className="font-medium text-gray-800">Advanced</h4>
-                  <ul className="mt-2 space-y-3 text-gray-600">
+                <div className="rounded-2xl bg-[#F4F7FA] p-5">
+                  <h4 className="font-semibold text-slate-900">Advanced</h4>
+                  <ul className="mt-2 space-y-3 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">→</span>
                       <div>
                         <span className="font-medium">
                           Offensive Security Certified Professional (OSCP)
@@ -318,7 +304,7 @@ export default function PenetrationTesterResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">→</span>
                       <div>
                         <span className="font-medium">
                           GIAC Expert-Level Web Application Penetration Tester
@@ -335,34 +321,34 @@ export default function PenetrationTesterResult() {
               </div>
             </TabsContent>
 
-            <TabsContent value="plan" className="p-4 border rounded-md mt-2">
-              <h3 className="text-lg font-medium text-gray-800 mb-4 flex items-center">
-                <Calendar className="h-5 w-5 mr-2 text-[#0C1E56]" />
+            <TabsContent value="plan" className="mt-3 rounded-3xl border border-slate-200 bg-white p-6">
+              <h3 className="font-display text-lg font-bold text-[#0D1E56] mb-4 flex items-center">
+                <Calendar className="h-5 w-5 mr-2 text-[#0D1E56]" />
                 Your 30-Day Penetration Tester Starter Plan
               </h3>
 
               <div className="space-y-6">
                 <div>
-                  <h4 className="font-medium text-gray-700">
+                  <h4 className="font-semibold text-slate-800">
                     Week 1: Foundation Building
                   </h4>
-                  <ul className="mt-2 space-y-2 text-gray-600">
+                  <ul className="mt-2 space-y-2 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 1-2:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 1-2:</span>
                       <span>
                         Set up Kali Linux virtual machine and familiarize
                         yourself with basic tools
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 3-5:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 3-5:</span>
                       <span>
                         Complete TryHackMe's "Complete Beginner" path to learn
                         fundamental concepts
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 6-7:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 6-7:</span>
                       <span>
                         Study network fundamentals and TCP/IP protocols through
                         free online resources
@@ -372,26 +358,26 @@ export default function PenetrationTesterResult() {
                 </div>
 
                 <div>
-                  <h4 className="font-medium text-gray-700">
+                  <h4 className="font-semibold text-slate-800">
                     Week 2: Tool Mastery
                   </h4>
-                  <ul className="mt-2 space-y-2 text-gray-600">
+                  <ul className="mt-2 space-y-2 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 8-10:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 8-10:</span>
                       <span>
                         Learn Nmap for network scanning and enumeration through
                         practical exercises
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 11-12:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 11-12:</span>
                       <span>
                         Practice with Burp Suite for web application testing on
                         DVWA or WebGoat
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 13-14:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 13-14:</span>
                       <span>
                         Complete basic Metasploit tutorials and practice on
                         vulnerable VMs
@@ -401,26 +387,26 @@ export default function PenetrationTesterResult() {
                 </div>
 
                 <div>
-                  <h4 className="font-medium text-gray-700">
+                  <h4 className="font-semibold text-slate-800">
                     Week 3: Practical Application
                   </h4>
-                  <ul className="mt-2 space-y-2 text-gray-600">
+                  <ul className="mt-2 space-y-2 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 15-17:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 15-17:</span>
                       <span>
                         Complete HackTheBox Academy modules on penetration
                         testing methodology
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 18-19:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 18-19:</span>
                       <span>
                         Practice on VulnHub VMs to apply learned techniques in
                         realistic scenarios
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 20-21:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 20-21:</span>
                       <span>
                         Learn basic Python scripting for penetration testing
                         automation
@@ -430,26 +416,26 @@ export default function PenetrationTesterResult() {
                 </div>
 
                 <div>
-                  <h4 className="font-medium text-gray-700">
+                  <h4 className="font-semibold text-slate-800">
                     Week 4: Career Preparation
                   </h4>
-                  <ul className="mt-2 space-y-2 text-gray-600">
+                  <ul className="mt-2 space-y-2 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 22-24:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 22-24:</span>
                       <span>
                         Create a portfolio showcasing your penetration testing
                         projects and write-ups
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 25-27:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 25-27:</span>
                       <span>
                         Update your resume and LinkedIn profile to highlight
                         your new penetration testing skills
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 28-30:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 28-30:</span>
                       <span>
                         Research entry-level penetration testing positions and
                         prepare for technical interviews
@@ -459,26 +445,26 @@ export default function PenetrationTesterResult() {
                 </div>
 
                 <div className="bg-[#9FB8CF] p-4 rounded-lg">
-                  <h4 className="font-medium text-black">
+                  <h4 className="font-semibold text-slate-900">
                     Next Steps After 30 Days
                   </h4>
-                  <ul className="mt-2 space-y-2 text-black">
+                  <ul className="mt-2 space-y-2 text-slate-700">
                     <li className="flex items-start">
-                      <span className="text-black mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99]">→</span>
                       <span>
                         Begin studying for CompTIA PenTest+ or eJPT
                         certification
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-black mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99]">→</span>
                       <span>
                         Join penetration testing communities and participate in
                         CTF competitions
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-black mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99]">→</span>
                       <span>
                         Apply for junior penetration tester or security
                         consultant positions
@@ -493,7 +479,7 @@ export default function PenetrationTesterResult() {
           <div className="text-center">
             <Button
               size="lg"
-              className="bg-[#0C1E56] text-white hover:bg-[#0C1E56]/90 inline-flex items-center"
+              className="inline-flex h-11 items-center rounded-xl bg-[#0D1E56] px-5 font-semibold text-white hover:bg-[#162B70]"
               onClick={() => {
                 const element = document.createElement("a");
                 element.setAttribute(
@@ -542,17 +528,17 @@ export default function PenetrationTesterResult() {
 
           <div className="mt-12 text-center">
             <div className="bg-[#9FB8CF]/10 border border-[#9FB8CF]/30 rounded-2xl p-8">
-              <h3 className="text-2xl font-bold text-[#0C1E56] mb-4">
+              <h3 className="font-display text-2xl font-extrabold text-[#0D1E56] mb-4">
                 Ready for Your Interview?
               </h3>
-              <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+              <p className="text-slate-600 mb-6 max-w-2xl mx-auto">
                 Practice penetration testing interview questions with AI-powered
                 feedback to ace your ethical hacking interviews
               </p>
               <Link href="/interview-prep/technical/penetration-tester">
                 <Button
                   size="lg"
-                  className="bg-[#9FB8CF] hover:bg-[#9FB8CF]/90 text-[#0C1E56] font-bold text-lg px-8 py-4 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
+                  className="bg-[#9FB8CF] hover:bg-[#9FB8CF]/90 text-[#0D1E56] font-bold text-lg px-8 py-4 rounded-xl shadow-xl hover:shadow-sm transition-all duration-300"
                 >
                   Start Interview Prep
                 </Button>
@@ -562,12 +548,7 @@ export default function PenetrationTesterResult() {
         </div>
       </main>
 
-      <footer className="bg-[#0C1E56] py-4">
-        <div className="container mx-auto px-4 text-center text-white text-sm">
-          © {new Date().getFullYear()} Cyber Career Paths Finder. All rights
-          reserved.
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

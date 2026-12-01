@@ -1,14 +1,7 @@
+import PageHeader from "@/components/site/PageHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  ArrowLeft,
   ClipboardCheck,
   BookOpen,
   Users,
@@ -16,13 +9,12 @@ import {
   MessageSquare,
   FileText,
 } from "lucide-react";
-import CallUsButton from "@/components/CallUsButton";
 
 export default function NonTechnicalRoles() {
   const roles = [
     {
       title: "Governance, Risk, and Compliance (GRC) Specialist",
-      icon: <ClipboardCheck className="h-6 w-6 text-[#0C1E56]" />,
+      icon: <ClipboardCheck className="h-6 w-6 text-[#0D1E56]" />,
       description:
         "Ensure the organization follows security policies, regulations, and industry standards.",
       jobTitles: [
@@ -40,7 +32,7 @@ export default function NonTechnicalRoles() {
     },
     {
       title: "Security Awareness Trainer",
-      icon: <BookOpen className="h-6 w-6 text-[#0C1E56]" />,
+      icon: <BookOpen className="h-6 w-6 text-[#0D1E56]" />,
       description:
         "Educate employees about security best practices and build a security-conscious culture.",
       jobTitles: [
@@ -58,7 +50,7 @@ export default function NonTechnicalRoles() {
     },
     {
       title: "Cybersecurity Project Manager",
-      icon: <LineChart className="h-6 w-6 text-[#0C1E56]" />,
+      icon: <LineChart className="h-6 w-6 text-[#0D1E56]" />,
       description:
         "Coordinate security initiatives, manage resources, and ensure project success.",
       jobTitles: [
@@ -75,7 +67,7 @@ export default function NonTechnicalRoles() {
     },
     {
       title: "Security Sales Engineer",
-      icon: <MessageSquare className="h-6 w-6 text-[#0C1E56]" />,
+      icon: <MessageSquare className="h-6 w-6 text-[#0D1E56]" />,
       description:
         "Explain technical security solutions to potential clients and support the sales process.",
       jobTitles: [
@@ -92,7 +84,7 @@ export default function NonTechnicalRoles() {
     },
     {
       title: "Privacy Officer",
-      icon: <FileText className="h-6 w-6 text-[#0C1E56]" />,
+      icon: <FileText className="h-6 w-6 text-[#0D1E56]" />,
       description:
         "Ensure the organization handles personal data properly and complies with privacy laws.",
       jobTitles: [
@@ -110,7 +102,7 @@ export default function NonTechnicalRoles() {
     },
     {
       title: "Security Program Manager",
-      icon: <Users className="h-6 w-6 text-[#0C1E56]" />,
+      icon: <Users className="h-6 w-6 text-[#0D1E56]" />,
       description:
         "Develop and oversee the organization's overall security strategy and programs.",
       jobTitles: [
@@ -128,7 +120,7 @@ export default function NonTechnicalRoles() {
     },
     {
       title: "Cybersecurity Policy Analyst",
-      icon: <ClipboardCheck className="h-6 w-6 text-[#0C1E56]" />,
+      icon: <ClipboardCheck className="h-6 w-6 text-[#0D1E56]" />,
       description:
         "Develop security policies and procedures that align with business objectives and regulations.",
       jobTitles: [
@@ -146,98 +138,71 @@ export default function NonTechnicalRoles() {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="bg-gradient-to-r from-[#0C1E56] to-[#9FB8CF] py-6">
-        <div className="container mx-auto px-4">
-          <h1 className="text-3xl md:text-4xl font-bold text-white text-center">
-            Cyber Career Paths Finder
-          </h1>
-          <p className="text-white text-center mt-2">
-            Non-Technical Cybersecurity Roles
-          </p>
+    <div className="flex min-h-screen flex-col bg-[#F7F9FB] text-slate-900">
+      <PageHeader
+        back={{ href: "/categories", label: "All career paths" }}
+        eyebrow="Career paths"
+        title="Non-technical roles"
+        subtitle="Policies, processes and people rather than hands-on technical work. These roles draw on business sense, communication and organisational know-how."
+      />
+
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-6">
+        <div className="grid gap-4 md:grid-cols-2">
+          {roles.map((role, index) => (
+            <article
+              key={index}
+              className="flex flex-col rounded-3xl border border-slate-200 bg-white p-6 transition-colors hover:border-[#0D1E56]/30"
+            >
+              <div className="flex items-start gap-4">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#0D1E56]/[0.07] [&_svg]:h-5 [&_svg]:w-5">
+                  {role.icon}
+                </span>
+                <div>
+                  <h2 className="font-display text-lg font-bold leading-snug text-[#0D1E56]">{role.title}</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{role.description}</p>
+                </div>
+              </div>
+              <div className="mt-5 space-y-4 border-t border-slate-100 pt-5">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Common job titles</p>
+                  <p className="mt-1.5 text-sm text-slate-700">{role.jobTitles.join(" · ")}</p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Key skills</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {role.keySkills.map((s) => (
+                      <span key={s} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
-      </header>
 
-      <main className="flex-1 container mx-auto px-4 py-8">
-        <div className="max-w-4xl mx-auto">
-          <Link
-            href="/categories"
-            className="inline-flex items-center text-[#0C1E56] hover:text-[#0C1E56]/80 mb-6"
-          >
-            <ArrowLeft className="h-4 w-4 mr-1" />
-            Back to Categories
-          </Link>
-
-          <div className="mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-800">
-              Non-Technical Cybersecurity Roles
-            </h2>
-            <p className="mt-4 text-gray-600">
-              Non-technical roles in cybersecurity focus on policies, processes,
-              and people rather than hands-on technical work. These positions
-              leverage business skills, communication abilities, and
-              organizational understanding.
-            </p>
-          </div>
-
-          <div className="grid gap-6">
-            {roles.map((role, index) => (
-              <Card key={index} className="shadow-md">
-                <CardHeader>
-                  <div className="flex items-center gap-3">
-                    {role.icon}
-                    <CardTitle>{role.title}</CardTitle>
-                  </div>
-                  <CardDescription>{role.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div>
-                      <h4 className="font-medium text-gray-700">
-                        Common Job Titles:
-                      </h4>
-                      <p className="text-gray-600">
-                        {role.jobTitles.join(", ")}
-                      </p>
-                    </div>
-                    <div>
-                      <h4 className="font-medium text-gray-700">Key Skills:</h4>
-                      <p className="text-gray-600">
-                        {role.keySkills.join(", ")}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          <div className="mt-8 text-center">
-            <p className="text-gray-600 mb-4">
-              Ready to find out which non-technical role might be the best fit
-              for you?
-            </p>
-            <div className="flex flex-col m-auto justify-center sm:flex-row gap-4">
-              <Link href="/assessment">
-                <Button className="bg-[#0C1E56] text-white hover:bg-[#0C1E56]/90">
-                  Take the Assessment
-                </Button>
-              </Link>
-              <CallUsButton
-                title={"Need help? give us a call"}
-                link={"https://cybercareerpaths.as.me/"}
-              />
-            </div>
+        <div className="mt-10 rounded-3xl bg-[#0D1E56] p-8 text-center sm:p-10">
+          <p className="font-display text-2xl font-bold text-white">Which non-technical role fits you?</p>
+          <p className="mt-2 text-white/70">A short assessment will match you to the role that suits you best.</p>
+          <div className="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row">
+            <Link
+              href="/assessment"
+              className="inline-flex h-12 flex-1 items-center justify-center rounded-xl bg-[#9FB8CF] px-6 font-semibold text-[#0D1E56] transition-colors hover:bg-[#B4C8DA]"
+            >
+              Take the assessment
+            </Link>
+            <a
+              href="https://cybercareerpaths.as.me/"
+              className="inline-flex h-12 flex-1 items-center justify-center rounded-xl border border-white/25 px-6 font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              Talk to an expert
+            </a>
           </div>
         </div>
       </main>
 
-      <footer className="bg-[#0C1E56] py-4">
-        <div className="container mx-auto px-4 text-center text-white text-sm">
-          © {new Date().getFullYear()} Cyber Career Paths Finder. All rights
-          reserved.
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

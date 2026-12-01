@@ -86,20 +86,20 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden fade-in">
+    <div className="bg-[#F7F9FB] min-h-screen flex items-center justify-center p-4">
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-[0_20px_50px_-24px_rgba(13,30,86,0.3)] w-full max-w-md overflow-hidden fade-in">
         <div className="p-8">
           {/* Header */}
           <div className="flex justify-center mb-6">
-            <div className="w-12 h-12 rounded-lg bg-primary flex items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-[#0D1E56] flex items-center justify-center">
               <Lock className="h-6 w-6 text-white" />
             </div>
           </div>
 
-          <h1 className="text-2xl font-bold text-center text-gray-800 mb-2">
+          <h1 className="font-display text-2xl font-extrabold text-center text-[#0D1E56] mb-2">
             Welcome back
           </h1>
-          <p className="text-gray-600 text-center mb-6">
+          <p className="text-slate-600 text-center mb-6">
             Sign in to your Cyber Career Paths Finder account
           </p>
 
@@ -120,16 +120,16 @@ export default function LoginForm() {
           {/* Login Form */}
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Email address
               </label>
               <div className="relative">
-                <Mail className="absolute inset-y-0 left-3 w-5 h-5 text-gray-400 top-1/2 -translate-y-1/2" />
+                <Mail className="absolute inset-y-0 left-3 w-5 h-5 text-slate-400 top-1/2 -translate-y-1/2" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                  className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-[#0D1E56]/10 focus:border-[#0D1E56]"
                   placeholder="your.email@example.com"
                   required
                 />
@@ -137,16 +137,16 @@ export default function LoginForm() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute inset-y-0 left-3 w-5 h-5 text-gray-400 top-1/2 -translate-y-1/2" />
+                <Lock className="absolute inset-y-0 left-3 w-5 h-5 text-slate-400 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                  className="w-full pl-10 pr-10 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-[#0D1E56]/10 focus:border-[#0D1E56]"
                   placeholder="••••••••"
                   required
                 />
@@ -155,9 +155,9 @@ export default function LoginForm() {
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
-                    <EyeOff className="w-5 h-5 text-gray-400" />
+                    <EyeOff className="w-5 h-5 text-slate-400" />
                   ) : (
-                    <Eye className="w-5 h-5 text-gray-400" />
+                    <Eye className="w-5 h-5 text-slate-400" />
                   )}
                 </div>
               </div>
@@ -165,12 +165,12 @@ export default function LoginForm() {
 
             <div className="flex items-center justify-between">
               <label className="flex items-center space-x-2">
-                <input type="checkbox" className="rounded border-gray-300" />
-                <span className="text-sm text-gray-600">Remember me</span>
+                <input type="checkbox" className="rounded border-slate-300" />
+                <span className="text-sm text-slate-600">Remember me</span>
               </label>
               <a
                 href="/auth/forgot-password"
-                className="text-sm text-primary hover:underline"
+                className="text-sm text-[#0D1E56] hover:underline"
               >
                 Forgot password?
               </a>
@@ -179,7 +179,7 @@ export default function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 bg-primary text-white font-medium rounded-lg hover:bg-blue-800 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+              className="w-full py-3 px-4 bg-[#0D1E56] text-white font-medium rounded-xl hover:bg-[#162B70] transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0D1E56]"
             >
               {loading ? "Signing in..." : "Sign in"}
             </button>
@@ -187,11 +187,11 @@ export default function LoginForm() {
 
           {/* Sign up link */}
           <div className="mt-6 text-center">
-            <p className="text-gray-600">
+            <p className="text-slate-600">
               Don't have an account?{" "}
               <a
                 href="/auth/onboarding"
-                className="text-primary font-medium hover:underline"
+                className="text-[#0D1E56] font-medium hover:underline"
               >
                 Sign up
               </a>
@@ -200,19 +200,19 @@ export default function LoginForm() {
         </div>
 
         {/* Footer */}
-        <div className="bg-gray-50 py-4 px-8 border-t border-gray-200">
+        <div className="bg-slate-50 py-4 px-8 border-t border-slate-200">
           <div className="flex items-center justify-between">
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-slate-500">
               © 2023 Cyber Career Paths Finder. All rights reserved.
             </p>
             <div className="flex space-x-4">
-              <a href="#" className="text-xs text-gray-500 hover:text-gray-700">
+              <a href="#" className="text-xs text-slate-500 hover:text-slate-700">
                 Terms
               </a>
-              <a href="#" className="text-xs text-gray-500 hover:text-gray-700">
+              <a href="#" className="text-xs text-slate-500 hover:text-slate-700">
                 Privacy
               </a>
-              <a href="#" className="text-xs text-gray-500 hover:text-gray-700">
+              <a href="#" className="text-xs text-slate-500 hover:text-slate-700">
                 Security
               </a>
             </div>

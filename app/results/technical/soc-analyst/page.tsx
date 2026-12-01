@@ -1,4 +1,6 @@
 "use client";
+import PageHeader from "@/components/site/PageHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -21,37 +23,21 @@ import {
 
 export default function SOCAnalystResult() {
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="bg-gradient-to-r from-[#0C1E56] to-[#9FB8CF] py-6">
-        <div className="container mx-auto px-4">
-          <h1 className="text-3xl md:text-4xl font-bold text-white text-center">
-            Cyber Career Paths Finder
-          </h1>
-          <p className="text-white text-center mt-2">
-            Your Personalized Results
-          </p>
-        </div>
-      </header>
+    <div className="flex flex-col min-h-screen bg-[#F7F9FB] text-slate-900">
+      <PageHeader back={{ href: "/matching", label: "Back to Matching" }} eyebrow="Your results" title="Your Personalized Results" />
 
-      <main className="flex-1 container mx-auto px-4 py-8">
+      <main className="flex-1 container mx-auto px-4 py-10">
         <div className="max-w-4xl mx-auto">
-          <Link
-            href="/matching"
-            className="inline-flex items-center text-[#0C1E56] hover:text-[#0C1E56]/80 mb-6"
-          >
-            <ArrowLeft className="h-4 w-4 mr-1" />
-            Back to Matching
-          </Link>
 
-          <Card className="shadow-lg mb-8">
-            <CardHeader className="bg-[#9FB8CF] border-b border-[#9FB8CF]/20">
+          <Card className="mb-8 overflow-hidden rounded-3xl border-slate-200 bg-white shadow-sm">
+            <CardHeader className="border-b border-slate-100 bg-[#F4F7FA]">
               <div className="flex items-center gap-3">
-                <Shield className="h-8 w-8 text-[#0C1E56]" />
+                <Shield className="h-11 w-11 shrink-0 rounded-2xl bg-[#0D1E56] p-2.5 text-white" />
                 <div>
-                  <CardTitle className="text-2xl">
+                  <CardTitle className="font-display text-2xl font-bold text-[#0D1E56]">
                     Security Operations Center (SOC) Analyst
                   </CardTitle>
-                  <CardDescription className="text-black">
+                  <CardDescription className="text-sm font-semibold text-[#5B7A99]">
                     Your Primary Technical Role Match
                   </CardDescription>
                 </div>
@@ -60,10 +46,10 @@ export default function SOCAnalystResult() {
             <CardContent className="p-6">
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-medium text-gray-800 mb-2">
+                  <h3 className="font-display text-lg font-bold text-[#0D1E56] mb-2">
                     Why This Role Matches You
                   </h3>
-                  <p className="text-gray-600">
+                  <p className="text-slate-600">
                     Based on your assessment, you show a strong aptitude for
                     hands-on technical work and analytical problem-solving. Your
                     preference for practical application and attention to detail
@@ -74,51 +60,51 @@ export default function SOCAnalystResult() {
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-4">
-                  <div className="bg-[#9FB8CF]/10 p-4 rounded-lg">
-                    <h4 className="font-medium text-gray-800 mb-2">
+                  <div className="rounded-2xl bg-[#F4F7FA] p-5">
+                    <h4 className="font-semibold text-slate-900 mb-2">
                       Your Strengths for This Role
                     </h4>
-                    <ul className="space-y-1 text-gray-600">
+                    <ul className="space-y-1 text-slate-600">
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Analytical mindset</span>
                       </li>
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Technical aptitude</span>
                       </li>
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Detail-oriented approach</span>
                       </li>
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Problem-solving skills</span>
                       </li>
                     </ul>
                   </div>
 
-                  <div className="bg-[#9FB8CF]/10 p-4 rounded-lg">
-                    <h4 className="font-medium text-gray-800 mb-2">
+                  <div className="rounded-2xl bg-[#F4F7FA] p-5">
+                    <h4 className="font-semibold text-slate-900 mb-2">
                       Learner Type Match
                     </h4>
-                    <p className="text-gray-600 mb-2">
+                    <p className="text-slate-600 mb-2">
                       As a hands-on learner who prefers practical application,
                       you'll thrive in this role where you can:
                     </p>
-                    <ul className="space-y-1 text-gray-600">
+                    <ul className="space-y-1 text-slate-600">
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Learn by doing in a live environment</span>
                       </li>
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>
                           Apply technical skills to real-world scenarios
                         </span>
                       </li>
                       <li className="flex items-start">
-                        <span className="text-[#0C1E56] mr-2">✓</span>
+                        <span className="mr-2 font-bold text-emerald-600">✓</span>
                         <span>Develop expertise through hands-on practice</span>
                       </li>
                     </ul>
@@ -129,26 +115,26 @@ export default function SOCAnalystResult() {
           </Card>
 
           <Tabs defaultValue="skills" className="mb-8">
-            <TabsList className="grid grid-cols-3 bg-[#9FB8CF] font-bold text-[#0C1E56]">
-              <TabsTrigger value="skills">Key Skills</TabsTrigger>
-              <TabsTrigger value="certifications">Certifications</TabsTrigger>
-              <TabsTrigger value="plan">30-Day Plan</TabsTrigger>
+            <TabsList className="grid h-auto w-full grid-cols-3 rounded-2xl bg-white p-1 ring-1 ring-slate-200">
+              <TabsTrigger className="rounded-xl py-2 font-semibold text-slate-500 data-[state=active]:bg-[#0D1E56] data-[state=active]:text-white data-[state=active]:shadow-none" value="skills">Key Skills</TabsTrigger>
+              <TabsTrigger className="rounded-xl py-2 font-semibold text-slate-500 data-[state=active]:bg-[#0D1E56] data-[state=active]:text-white data-[state=active]:shadow-none" value="certifications">Certifications</TabsTrigger>
+              <TabsTrigger className="rounded-xl py-2 font-semibold text-slate-500 data-[state=active]:bg-[#0D1E56] data-[state=active]:text-white data-[state=active]:shadow-none" value="plan">30-Day Plan</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="skills" className="p-4 border rounded-md mt-2">
-              <h3 className="text-lg font-medium text-gray-800 mb-4 flex items-center">
-                <BookOpen className="h-5 w-5 mr-2 text-[#0C1E56]" />
+            <TabsContent value="skills" className="mt-3 rounded-3xl border border-slate-200 bg-white p-6">
+              <h3 className="font-display text-lg font-bold text-[#0D1E56] mb-4 flex items-center">
+                <BookOpen className="h-5 w-5 mr-2 text-[#0D1E56]" />
                 Essential Skills to Develop
               </h3>
 
               <div className="space-y-4">
                 <div>
-                  <h4 className="font-medium text-gray-700">
+                  <h4 className="font-semibold text-slate-800">
                     Technical Skills
                   </h4>
-                  <ul className="mt-2 space-y-2 text-gray-600">
+                  <ul className="mt-2 space-y-2 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">1.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">1.</span>
                       <div>
                         <span className="font-medium">
                           Security Information and Event Management (SIEM)
@@ -160,7 +146,7 @@ export default function SOCAnalystResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">2.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">2.</span>
                       <div>
                         <span className="font-medium">Log Analysis</span>
                         <p className="text-sm">
@@ -170,7 +156,7 @@ export default function SOCAnalystResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">3.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">3.</span>
                       <div>
                         <span className="font-medium">
                           Network Security Monitoring
@@ -182,7 +168,7 @@ export default function SOCAnalystResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">4.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">4.</span>
                       <div>
                         <span className="font-medium">Incident Response</span>
                         <p className="text-sm">
@@ -195,10 +181,10 @@ export default function SOCAnalystResult() {
                 </div>
 
                 <div>
-                  <h4 className="font-medium text-gray-700">Soft Skills</h4>
-                  <ul className="mt-2 space-y-2 text-gray-600">
+                  <h4 className="font-semibold text-slate-800">Soft Skills</h4>
+                  <ul className="mt-2 space-y-2 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">1.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">1.</span>
                       <div>
                         <span className="font-medium">Critical Thinking</span>
                         <p className="text-sm">
@@ -208,7 +194,7 @@ export default function SOCAnalystResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">2.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">2.</span>
                       <div>
                         <span className="font-medium">Communication</span>
                         <p className="text-sm">
@@ -218,7 +204,7 @@ export default function SOCAnalystResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">3.</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">3.</span>
                       <div>
                         <span className="font-medium">Attention to Detail</span>
                         <p className="text-sm">
@@ -234,19 +220,19 @@ export default function SOCAnalystResult() {
 
             <TabsContent
               value="certifications"
-              className="p-4 border rounded-md mt-2"
+              className="mt-3 rounded-3xl border border-slate-200 bg-white p-6"
             >
-              <h3 className="text-lg font-medium text-gray-800 mb-4 flex items-center">
-                <Award className="h-5 w-5 mr-2 text-[#0C1E56]" />
+              <h3 className="font-display text-lg font-bold text-[#0D1E56] mb-4 flex items-center">
+                <Award className="h-5 w-5 mr-2 text-[#0D1E56]" />
                 Recommended Certifications
               </h3>
 
               <div className="space-y-4">
-                <div className="bg-[#9FB8CF]/10 p-4 rounded-lg">
-                  <h4 className="font-medium text-gray-800">Entry-Level</h4>
-                  <ul className="mt-2 space-y-3 text-gray-600">
+                <div className="rounded-2xl bg-[#F4F7FA] p-5">
+                  <h4 className="font-semibold text-slate-900">Entry-Level</h4>
+                  <ul className="mt-2 space-y-3 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">→</span>
                       <div>
                         <span className="font-medium">CompTIA Security+</span>
                         <p className="text-sm">
@@ -256,7 +242,7 @@ export default function SOCAnalystResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">→</span>
                       <div>
                         <span className="font-medium">
                           GIAC Security Essentials (GSEC)
@@ -270,11 +256,11 @@ export default function SOCAnalystResult() {
                   </ul>
                 </div>
 
-                <div className="bg-[#9FB8CF]/10 p-4 rounded-lg">
-                  <h4 className="font-medium text-gray-800">Intermediate</h4>
-                  <ul className="mt-2 space-y-3 text-gray-600">
+                <div className="rounded-2xl bg-[#F4F7FA] p-5">
+                  <h4 className="font-semibold text-slate-900">Intermediate</h4>
+                  <ul className="mt-2 space-y-3 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">→</span>
                       <div>
                         <span className="font-medium">
                           Certified SOC Analyst (CSA)
@@ -286,7 +272,7 @@ export default function SOCAnalystResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">→</span>
                       <div>
                         <span className="font-medium">
                           GIAC Certified Incident Handler (GCIH)
@@ -300,11 +286,11 @@ export default function SOCAnalystResult() {
                   </ul>
                 </div>
 
-                <div className="bg-[#9FB8CF]/10 p-4 rounded-lg">
-                  <h4 className="font-medium text-gray-800">Advanced</h4>
-                  <ul className="mt-2 space-y-3 text-gray-600">
+                <div className="rounded-2xl bg-[#F4F7FA] p-5">
+                  <h4 className="font-semibold text-slate-900">Advanced</h4>
+                  <ul className="mt-2 space-y-3 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">→</span>
                       <div>
                         <span className="font-medium">
                           Certified Information Systems Security Professional
@@ -317,7 +303,7 @@ export default function SOCAnalystResult() {
                       </div>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">→</span>
                       <div>
                         <span className="font-medium">
                           GIAC Certified Detection Analyst (GCDA)
@@ -333,34 +319,34 @@ export default function SOCAnalystResult() {
               </div>
             </TabsContent>
 
-            <TabsContent value="plan" className="p-4 border rounded-md mt-2">
-              <h3 className="text-lg font-medium text-gray-800 mb-4 flex items-center">
-                <Calendar className="h-5 w-5 mr-2 text-[#0C1E56]" />
+            <TabsContent value="plan" className="mt-3 rounded-3xl border border-slate-200 bg-white p-6">
+              <h3 className="font-display text-lg font-bold text-[#0D1E56] mb-4 flex items-center">
+                <Calendar className="h-5 w-5 mr-2 text-[#0D1E56]" />
                 Your 30-Day SOC Analyst Starter Plan
               </h3>
 
               <div className="space-y-6">
                 <div>
-                  <h4 className="font-medium text-gray-700">
+                  <h4 className="font-semibold text-slate-800">
                     Week 1: Foundation Building
                   </h4>
-                  <ul className="mt-2 space-y-2 text-gray-600">
+                  <ul className="mt-2 space-y-2 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 1-2:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 1-2:</span>
                       <span>
                         Set up a home lab with Security Onion (free SIEM and
                         monitoring solution)
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 3-5:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 3-5:</span>
                       <span>
                         Complete CompTIA Security+ study guide chapters 1-3
                         (security concepts)
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 6-7:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 6-7:</span>
                       <span>
                         Watch "Introduction to SIEM" free courses on YouTube and
                         practice with your lab
@@ -370,26 +356,26 @@ export default function SOCAnalystResult() {
                 </div>
 
                 <div>
-                  <h4 className="font-medium text-gray-700">
+                  <h4 className="font-semibold text-slate-800">
                     Week 2: Technical Skills Development
                   </h4>
-                  <ul className="mt-2 space-y-2 text-gray-600">
+                  <ul className="mt-2 space-y-2 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 8-10:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 8-10:</span>
                       <span>
                         Learn basic log analysis through free resources like
                         SANS reading room articles
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 11-12:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 11-12:</span>
                       <span>
                         Practice with sample log files and identify common
                         security events
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 13-14:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 13-14:</span>
                       <span>
                         Complete CompTIA Security+ study guide chapters 4-6
                         (network security)
@@ -399,26 +385,26 @@ export default function SOCAnalystResult() {
                 </div>
 
                 <div>
-                  <h4 className="font-medium text-gray-700">
+                  <h4 className="font-semibold text-slate-800">
                     Week 3: Practical Application
                   </h4>
-                  <ul className="mt-2 space-y-2 text-gray-600">
+                  <ul className="mt-2 space-y-2 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 15-17:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 15-17:</span>
                       <span>
                         Join TryHackMe and complete their SOC Level 1 path
                         exercises
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 18-19:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 18-19:</span>
                       <span>
                         Practice incident response scenarios using free online
                         resources
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 20-21:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 20-21:</span>
                       <span>
                         Complete CompTIA Security+ study guide chapters 7-9
                         (threats and vulnerabilities)
@@ -428,26 +414,26 @@ export default function SOCAnalystResult() {
                 </div>
 
                 <div>
-                  <h4 className="font-medium text-gray-700">
+                  <h4 className="font-semibold text-slate-800">
                     Week 4: Career Preparation
                   </h4>
-                  <ul className="mt-2 space-y-2 text-gray-600">
+                  <ul className="mt-2 space-y-2 text-slate-600">
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 22-24:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 22-24:</span>
                       <span>
                         Update your resume highlighting transferable skills and
                         your new security knowledge
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 25-27:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 25-27:</span>
                       <span>
                         Create a LinkedIn profile focused on cybersecurity and
                         connect with SOC professionals
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-[#0C1E56] mr-2">Day 28-30:</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99] tabular-nums">Day 28-30:</span>
                       <span>
                         Research entry-level SOC positions and prepare for
                         common interview questions
@@ -457,25 +443,25 @@ export default function SOCAnalystResult() {
                 </div>
 
                 <div className="bg-[#9FB8CF] p-4 rounded-lg">
-                  <h4 className="font-medium text-black">
+                  <h4 className="font-semibold text-slate-900">
                     Next Steps After 30 Days
                   </h4>
-                  <ul className="mt-2 space-y-2 text-black">
+                  <ul className="mt-2 space-y-2 text-slate-700">
                     <li className="flex items-start">
-                      <span className="text-black mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99]">→</span>
                       <span>
                         Schedule your CompTIA Security+ exam for 30-60 days out
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-black mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99]">→</span>
                       <span>
                         Join cybersecurity communities like Reddit's
                         r/cybersecurity and Discord groups
                       </span>
                     </li>
                     <li className="flex items-start">
-                      <span className="text-black mr-2">→</span>
+                      <span className="mr-2 font-semibold text-[#5B7A99]">→</span>
                       <span>
                         Apply for SOC Analyst Tier 1 positions or related
                         entry-level security roles
@@ -490,7 +476,7 @@ export default function SOCAnalystResult() {
           <div className="text-center">
             <Button
               size="lg"
-              className="bg-[#0C1E56] text-white hover:bg-[#0C1E56]/90 inline-flex items-center"
+              className="inline-flex h-11 items-center rounded-xl bg-[#0D1E56] px-5 font-semibold text-white hover:bg-[#162B70]"
               onClick={() => {
                 // Create a downloadable file with SOC Analyst-specific content
                 const element = document.createElement("a");
@@ -540,17 +526,17 @@ export default function SOCAnalystResult() {
 
           <div className="mt-12 text-center">
             <div className="bg-[#9FB8CF]/10 border border-[#9FB8CF]/30 rounded-2xl p-8">
-              <h3 className="text-2xl font-bold text-[#0C1E56] mb-4">
+              <h3 className="font-display text-2xl font-extrabold text-[#0D1E56] mb-4">
                 Ready for Your Interview?
               </h3>
-              <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+              <p className="text-slate-600 mb-6 max-w-2xl mx-auto">
                 Practice technical interview questions with AI-powered feedback
                 to ace your SOC Analyst interviews
               </p>
               <Link href="/interview-prep/technical/soc-analyst">
                 <Button
                   size="lg"
-                  className="bg-[#9FB8CF] hover:bg-[#9FB8CF]/90 text-[#0C1E56] font-bold text-lg px-8 py-4 rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
+                  className="bg-[#9FB8CF] hover:bg-[#9FB8CF]/90 text-[#0D1E56] font-bold text-lg px-8 py-4 rounded-xl shadow-xl hover:shadow-sm transition-all duration-300"
                 >
                   Start Interview Prep
                 </Button>
@@ -560,12 +546,7 @@ export default function SOCAnalystResult() {
         </div>
       </main>
 
-      <footer className="bg-[#0C1E56] py-4">
-        <div className="container mx-auto px-4 text-center text-white text-sm">
-          © {new Date().getFullYear()} Cyber Career Paths Finder. All rights
-          reserved.
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

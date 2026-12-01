@@ -236,12 +236,12 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl overflow-hidden">
+    <div className="bg-[#F7F9FB] min-h-screen flex items-center justify-center p-4">
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-[0_20px_50px_-24px_rgba(13,30,86,0.3)] w-full max-w-2xl overflow-hidden">
         {/* Progress bar */}
-        <div className="h-2 bg-gray-100">
+        <div className="h-2 bg-slate-100">
           <div
-            className="h-full bg-primary transition-all"
+            className="h-full bg-[#0D1E56] transition-all"
             style={{ width: `${(currentStep / totalSteps) * 100}%` }}
           />
         </div>
@@ -254,12 +254,12 @@ export default function Onboarding() {
                 <div
                   key={s}
                   className={`w-3 h-3 rounded-full ${
-                    s <= currentStep ? "bg-primary" : "bg-gray-300"
+                    s <= currentStep ? "bg-[#0D1E56]" : "bg-slate-300"
                   }`}
                 />
               ))}
             </div>
-            <div className="text-sm text-gray-500">
+            <div className="text-sm text-slate-500">
               Step {currentStep} of {totalSteps}
             </div>
           </div>
@@ -274,14 +274,14 @@ export default function Onboarding() {
           {/* Step 1: Account */}
           {currentStep === 1 && (
             <div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-2">
+              <h2 className="font-display text-2xl font-extrabold text-[#0D1E56] mb-2">
                 Create your account
               </h2>
-              <p className="text-gray-600 mb-6">
+              <p className="text-slate-600 mb-6">
                 No payment right now. Set up your organization in minutes.
               </p>
 
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Email
               </label>
               <input
@@ -289,10 +289,10 @@ export default function Onboarding() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="your.email@example.com"
-                className="w-full mb-4 px-4 py-2 border border-gray-300 rounded-lg"
+                className="w-full mb-4 px-4 py-2 border border-slate-200 rounded-xl"
               />
 
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Password
               </label>
               <input
@@ -300,10 +300,10 @@ export default function Onboarding() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full mb-2 px-4 py-2 border border-gray-300 rounded-lg"
+                className="w-full mb-2 px-4 py-2 border border-slate-200 rounded-xl"
               />
 
-              <div className="h-1 bg-gray-200 rounded-full mb-1">
+              <div className="h-1 bg-slate-200 rounded-full mb-1">
                 <div
                   className="h-1 rounded-full"
                   style={{ width: `${strength}%`, backgroundColor: color }}
@@ -318,14 +318,14 @@ export default function Onboarding() {
           {/* Step 2: Admin profile */}
           {currentStep === 2 && (
             <div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-2">
+              <h2 className="font-display text-2xl font-extrabold text-[#0D1E56] mb-2">
                 Admin profile
               </h2>
-              <p className="text-gray-600 mb-6">
+              <p className="text-slate-600 mb-6">
                 Complete your administrator profile
               </p>
 
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Full name
               </label>
               <input
@@ -333,10 +333,10 @@ export default function Onboarding() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Full name"
-                className="w-full mb-4 px-4 py-2 border border-gray-300 rounded-lg"
+                className="w-full mb-4 px-4 py-2 border border-slate-200 rounded-xl"
               />
 
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Phone number (optional)
               </label>
               <input
@@ -344,16 +344,16 @@ export default function Onboarding() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+44 1234 567890"
-                className="w-full mb-4 px-4 py-2 border border-gray-300 rounded-lg"
+                className="w-full mb-4 px-4 py-2 border border-slate-200 rounded-xl"
               />
 
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Timezone
               </label>
               <select
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className="w-full mb-4 px-4 py-2 border border-gray-300 rounded-lg"
+                className="w-full mb-4 px-4 py-2 border border-slate-200 rounded-xl"
               >
                 <option value="">Select timezone</option>
                 <option value="est">Eastern Time (ET)</option>
@@ -364,13 +364,13 @@ export default function Onboarding() {
                 <option value="hst">Hawaii-Aleutian Time (HT)</option>
               </select>
 
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Preferred language
               </label>
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="w-full mb-4 px-4 py-2 border border-gray-300 rounded-lg"
+                className="w-full mb-4 px-4 py-2 border border-slate-200 rounded-xl"
               >
                 <option value="en">English</option>
                 <option value="es">Spanish</option>
@@ -384,15 +384,15 @@ export default function Onboarding() {
           {/* Step 3: Company info */}
           {currentStep === 3 && (
             <div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-2">
+              <h2 className="font-display text-2xl font-extrabold text-[#0D1E56] mb-2">
                 Company information
               </h2>
-              <p className="text-gray-600 mb-6">
+              <p className="text-slate-600 mb-6">
                 Tell us about your organization
               </p>
 
               {/* Company name */}
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Company name
               </label>
               <input
@@ -410,16 +410,16 @@ export default function Onboarding() {
                     setCompanySlug(generated);
                   }
                 }}
-                className="w-full mb-4 px-4 py-2 border border-gray-300 rounded-lg"
+                className="w-full mb-4 px-4 py-2 border border-slate-200 rounded-xl"
                 placeholder="Your Company Inc."
               />
 
               {/* Slug input */}
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Company URL slug
               </label>
               <div className="flex">
-                <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500">
+                <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-slate-300 bg-slate-50 text-slate-500">
                   https://www.cybercareerpaths.co/
                 </span>
                 <input
@@ -436,8 +436,8 @@ export default function Onboarding() {
                   className={`w-full py-2 border ${
                     slugAvailable === false
                       ? "border-red-500"
-                      : "border-gray-300"
-                  } rounded-r-lg focus:ring-2 focus:ring-primary focus:border-primary`}
+                      : "border-slate-300"
+                  } rounded-r-lg focus:outline-none focus:ring-4 focus:ring-[#0D1E56]/10 focus:border-[#0D1E56]`}
                   placeholder="your-company"
                 />
               </div>
@@ -445,7 +445,7 @@ export default function Onboarding() {
               {/* Availability feedback */}
               <div className="mt-1 text-xs">
                 {checking && (
-                  <p className="text-gray-500">Checking availability…</p>
+                  <p className="text-slate-500">Checking availability…</p>
                 )}
                 {slugAvailable === true && (
                   <p className="text-green-600">✅ Slug is available</p>
@@ -455,24 +455,24 @@ export default function Onboarding() {
                 )}
               </div>
 
-              <label className="block text-sm font-medium text-gray-700 mb-1 mt-4">
+              <label className="block text-sm font-medium text-slate-700 mb-1 mt-4">
                 Website (optional)
               </label>
               <input
                 type="url"
                 value={website_url}
                 onChange={(e) => setWebsite_url(e.target.value)}
-                className="w-full mb-4 px-4 py-2 border border-gray-300 rounded-lg"
+                className="w-full mb-4 px-4 py-2 border border-slate-200 rounded-xl"
                 placeholder="https://yourcompany.com"
               />
 
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-700 mb-1">
                 Industry (optional)
               </label>
               <select
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
-                className="w-full mb-4 px-4 py-2 border border-gray-300 rounded-lg"
+                className="w-full mb-4 px-4 py-2 border border-slate-200 rounded-xl"
               >
                 <option value="">Select industry</option>
                 <option value="finance">Finance</option>
@@ -488,74 +488,74 @@ export default function Onboarding() {
           {/* Step 4: Review & Finish */}
           {currentStep === 4 && (
             <div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-2">
+              <h2 className="font-display text-2xl font-extrabold text-[#0D1E56] mb-2">
                 Review & finish
               </h2>
-              <p className="text-gray-600 mb-6">
+              <p className="text-slate-600 mb-6">
                 Confirm your information and complete setup
               </p>
 
-              <div className="bg-gray-50 p-4 rounded-lg mb-6">
-                <h3 className="font-medium text-gray-700 mb-3">
+              <div className="bg-slate-50 p-4 rounded-lg mb-6">
+                <h3 className="font-medium text-slate-700 mb-3">
                   Account information
                 </h3>
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p className="text-gray-500">Email</p>
+                    <p className="text-slate-500">Email</p>
                     <p className="font-medium">{email || "—"}</p>
                   </div>
                   <div>
-                    <p className="text-gray-500">Password</p>
+                    <p className="text-slate-500">Password</p>
                     <p className="font-medium">{password ? "••••••••" : "—"}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-gray-50 p-4 rounded-lg mb-6">
-                <h3 className="font-medium text-gray-700 mb-3">
+              <div className="bg-slate-50 p-4 rounded-lg mb-6">
+                <h3 className="font-medium text-slate-700 mb-3">
                   Administrator profile
                 </h3>
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p className="text-gray-500">Full name</p>
+                    <p className="text-slate-500">Full name</p>
                     <p className="font-medium">{fullName || "—"}</p>
                   </div>
                   <div>
-                    <p className="text-gray-500">Phone</p>
+                    <p className="text-slate-500">Phone</p>
                     <p className="font-medium">{phone || "—"}</p>
                   </div>
                   <div>
-                    <p className="text-gray-500">Timezone</p>
+                    <p className="text-slate-500">Timezone</p>
                     <p className="font-medium">{timezone || "—"}</p>
                   </div>
                   <div>
-                    <p className="text-gray-500">Language</p>
+                    <p className="text-slate-500">Language</p>
                     <p className="font-medium">{language || "—"}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-gray-50 p-4 rounded-lg mb-6">
-                <h3 className="font-medium text-gray-700 mb-3">
+              <div className="bg-slate-50 p-4 rounded-lg mb-6">
+                <h3 className="font-medium text-slate-700 mb-3">
                   Company information
                 </h3>
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p className="text-gray-500">Company name</p>
+                    <p className="text-slate-500">Company name</p>
                     <p className="font-medium">{companyName || "—"}</p>
                   </div>
                   <div>
-                    <p className="text-gray-500">URL slug</p>
+                    <p className="text-slate-500">URL slug</p>
                     <p className="font-medium">
                       https://www.cybercareerpaths.co/{companySlug || "—"}
                     </p>
                   </div>
                   <div>
-                    <p className="text-gray-500">Website</p>
+                    <p className="text-slate-500">Website</p>
                     <p className="font-medium">{website_url || "—"}</p>
                   </div>
                   <div>
-                    <p className="text-gray-500">Industry</p>
+                    <p className="text-slate-500">Industry</p>
                     <p className="font-medium">{industry || "—"}</p>
                   </div>
                 </div>
@@ -569,7 +569,7 @@ export default function Onboarding() {
                   onChange={(e) => setConfirmTos(e.target.checked)}
                   className="mt-1 mr-2"
                 />
-                <label className="text-sm text-gray-600" htmlFor="confirm-tos">
+                <label className="text-sm text-slate-600" htmlFor="confirm-tos">
                   I confirm that all information is correct and agree to the
                   Terms of Service
                 </label>
@@ -581,7 +581,7 @@ export default function Onboarding() {
           <div className="flex justify-between mt-8">
             <button
               onClick={prevStep}
-              className={`px-5 py-2 text-gray-600 font-medium rounded-lg ${
+              className={`px-5 py-2 text-slate-600 font-medium rounded-lg ${
                 currentStep === 1 ? "invisible" : ""
               }`}
             >
@@ -591,7 +591,7 @@ export default function Onboarding() {
             <button
               onClick={nextStep}
               disabled={loading}
-              className="px-5 py-2 bg-primary text-white font-medium rounded-lg hover:bg-blue-800 transition-colors disabled:opacity-50"
+              className="px-5 py-2 bg-[#0D1E56] text-white font-medium rounded-xl hover:bg-[#162B70] transition-colors disabled:opacity-50"
             >
               {loading
                 ? "Processing..."

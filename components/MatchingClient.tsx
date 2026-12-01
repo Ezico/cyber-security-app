@@ -38,7 +38,7 @@ export default function Matching({
   const { showSuccess, showError, showInfo } = useBrandedToast();
 
   // Use company branding colors
-  const primaryColor = company?.branding_colors?.primary || "#0C1E56";
+  const primaryColor = company?.branding_colors?.primary || "#0D1E56";
   const secondaryColor = company?.branding_colors?.secondary || "#9FB8CF";
 
   const brandStyles = useMemo(
@@ -182,10 +182,10 @@ export default function Matching({
   // setCompany(MOCK_COMPANY);
   console.log("Rendering Matching component with company:", company);
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-[#F7F9FB]">
       {/* Enhanced Header */}
       <header
-        className="sticky top-0 z-10 shadow-lg"
+        className="sticky top-0 z-10 shadow-sm"
         style={{ background: brandStyles.mainGradient }}
       >
         <div className="container max-w-6xl mx-auto px-4 py-6">
@@ -196,7 +196,7 @@ export default function Matching({
                   <img
                     src={company.logo_url}
                     alt={company.name}
-                    className="w-12 h-12 rounded-lg object-cover"
+                    className="w-12 h-12 rounded-2xl object-cover"
                   />
                 ) : (
                   <span className="text-white font-bold text-xl">
@@ -255,10 +255,10 @@ export default function Matching({
                   </svg>
                 </div>
               </div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              <h1 className="text-3xl font-bold text-slate-900 mb-2">
                 How We Match You
               </h1>
-              <p className="text-gray-600 text-lg">
+              <p className="text-slate-600 text-lg">
                 Our algorithm analyzes multiple factors to find your ideal
                 cybersecurity path at {company?.name}
               </p>
@@ -278,10 +278,10 @@ export default function Matching({
                       1
                     </span>
                   </div>
-                  <h3 className="font-semibold text-gray-900 mb-3">
+                  <h3 className="font-semibold text-slate-900 mb-3">
                     Background Analysis
                   </h3>
-                  <p className="text-gray-600 text-sm">
+                  <p className="text-slate-600 text-sm">
                     We consider your professional experience and existing skills
                     that can transfer to cybersecurity.
                   </p>
@@ -302,10 +302,10 @@ export default function Matching({
                       2
                     </span>
                   </div>
-                  <h3 className="font-semibold text-gray-900 mb-3">
+                  <h3 className="font-semibold text-slate-900 mb-3">
                     Personality Fit
                   </h3>
-                  <p className="text-gray-600 text-sm">
+                  <p className="text-slate-600 text-sm">
                     Your work style, problem-solving approach, and communication
                     preferences.
                   </p>
@@ -323,10 +323,10 @@ export default function Matching({
                       3
                     </span>
                   </div>
-                  <h3 className="font-semibold text-gray-900 mb-3">
+                  <h3 className="font-semibold text-slate-900 mb-3">
                     Learning Style
                   </h3>
-                  <p className="text-gray-600 text-sm">
+                  <p className="text-slate-600 text-sm">
                     How you prefer to learn and develop new skills for a
                     sustainable career path.
                   </p>
@@ -341,12 +341,12 @@ export default function Matching({
                 }}
               >
                 <h3
-                  className="font-semibold text-gray-900 mb-3"
+                  className="font-semibold text-slate-900 mb-3"
                   style={{ color: primaryColor }}
                 >
                   Our Matching Process
                 </h3>
-                <p className="text-gray-700 mb-4">
+                <p className="text-slate-700 mb-4">
                   Based on your assessment responses, we've analyzed your:
                 </p>
                 <div className="grid md:grid-cols-2 gap-3">
@@ -358,7 +358,7 @@ export default function Matching({
                   ].map((item, index) => (
                     <div key={index} className="flex items-start space-x-2">
                       <span style={{ color: primaryColor }}>✓</span>
-                      <span className="text-gray-700 text-sm">{item}</span>
+                      <span className="text-slate-700 text-sm">{item}</span>
                     </div>
                   ))}
                 </div>
@@ -368,10 +368,10 @@ export default function Matching({
 
           {/* Registration Section */}
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-3">
+            <h2 className="text-2xl font-bold text-slate-900 mb-3">
               Ready to see your personalized results?
             </h2>
-            <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
+            <p className="text-slate-600 mb-6 max-w-2xl mx-auto">
               We've analyzed your responses and prepared personalized
               recommendations for your cybersecurity career path at{" "}
               {company?.name}.
@@ -407,7 +407,7 @@ export default function Matching({
                 >
                   Registration Required
                 </h3>
-                <p className="text-gray-600 mt-2">
+                <p className="text-slate-600 mt-2">
                   To access your personalized cybersecurity career
                   recommendations, please complete the registration form below.
                 </p>
@@ -425,7 +425,7 @@ export default function Matching({
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:outline-none transition-all"
+                    className="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:outline-none transition-all"
                     style={{ focusRingColor: primaryColor }}
                   />
                 </div>
@@ -438,7 +438,7 @@ export default function Matching({
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:outline-none transition-all"
+                    className="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:outline-none transition-all"
                     style={{ focusRingColor: primaryColor }}
                   />
                 </div>
@@ -451,7 +451,7 @@ export default function Matching({
                     value={formData.mobile_contact}
                     onChange={handleChange}
                     required
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:outline-none transition-all"
+                    className="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:outline-none transition-all"
                     style={{ focusRingColor: primaryColor }}
                   />
                 </div>
@@ -464,10 +464,10 @@ export default function Matching({
                     onChange={handleChange}
                     required
                     placeholder="Career Interest Duration"
-                    className="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:outline-none transition-all"
+                    className="w-full border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:outline-none transition-all"
                     style={{ focusRingColor: primaryColor }}
                   />
-                  <small className="text-xs text-gray-500 block mt-2 text-left">
+                  <small className="text-xs text-slate-500 block mt-2 text-left">
                     How long have you been thinking about a career in
                     cybersecurity?
                   </small>
@@ -481,7 +481,7 @@ export default function Matching({
                       value={formData.schedule_call}
                       onChange={handleChange}
                       required
-                      className="w-full border border-gray-300 rounded-lg px-4 py-3 bg-white focus:ring-2 focus:outline-none transition-all"
+                      className="w-full border border-slate-200 rounded-xl px-4 py-3 bg-white focus:ring-2 focus:outline-none transition-all"
                       style={{ focusRingColor: primaryColor }}
                     >
                       <option value="">Schedule a call</option>
@@ -490,7 +490,7 @@ export default function Matching({
                       </option>
                       <option value="no">No, not at the moment</option>
                     </select>
-                    <small className="text-xs text-gray-500 block mt-2 text-left">
+                    <small className="text-xs text-slate-500 block mt-2 text-left">
                       Would you like to schedule a call with us?
                     </small>
                   </div>
@@ -500,7 +500,7 @@ export default function Matching({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full text-white rounded-lg font-semibold py-4 transition-all duration-200 hover:shadow-lg disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="w-full text-white rounded-lg font-semibold py-4 transition-all duration-200 hover:shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
                     style={{ backgroundColor: primaryColor }}
                   >
                     {loading ? (
@@ -519,7 +519,7 @@ export default function Matching({
               {showCallButton &&
                 hasSchedulingLink &&
                 company?.scheduling_link && (
-                  <div className="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                  <div className="mt-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
                     <div className="flex items-start space-x-3">
                       <div
                         className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center"
@@ -531,10 +531,10 @@ export default function Matching({
                         />
                       </div>
                       <div className="flex-1">
-                        <h5 className="font-medium text-gray-900">
+                        <h5 className="font-medium text-slate-900">
                           Schedule a Call
                         </h5>
-                        <p className="text-sm text-gray-600 mb-3">
+                        <p className="text-sm text-slate-600 mb-3">
                           {company.scheduling_description ||
                             "Schedule a call with our team to discuss your assessment results and career opportunities."}
                         </p>
@@ -542,7 +542,7 @@ export default function Matching({
                           href={company.scheduling_link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center px-4 py-2 rounded-lg transition-colors hover:shadow-lg"
+                          className="inline-flex items-center px-4 py-2 rounded-lg transition-colors hover:shadow-sm"
                           style={{
                             backgroundColor: primaryColor,
                             color: "white",
@@ -596,7 +596,7 @@ export default function Matching({
                 </div>
                 <h3
                   className={`font-semibold text-lg ${
-                    formClicked ? "text-gray-900" : "text-gray-500"
+                    formClicked ? "text-slate-900" : "text-slate-500"
                   }`}
                 >
                   {formClicked
@@ -605,7 +605,7 @@ export default function Matching({
                 </h3>
                 <p
                   className={`mt-2 ${
-                    formClicked ? "text-gray-600" : "text-gray-500"
+                    formClicked ? "text-slate-600" : "text-slate-500"
                   }`}
                 >
                   {formClicked
@@ -622,7 +622,7 @@ export default function Matching({
                 <div className="grid gap-4">
                   {assessmentResults?.roleCategory === "technical" && (
                     <div className="space-y-4">
-                      <h4 className="font-semibold text-gray-900 text-center mb-2">
+                      <h4 className="font-semibold text-slate-900 text-center mb-2">
                         Your Technical Role Matches
                       </h4>
 
@@ -644,13 +644,13 @@ export default function Matching({
                             95% Match
                           </span>
                         </div>
-                        <p className="text-gray-600 text-sm mb-4">
+                        <p className="text-slate-600 text-sm mb-4">
                           Monitor security alerts and respond to incidents in
                           real-time
                         </p>
                         <a
                           href="/results/technical/soc-analyst"
-                          className="inline-block w-full text-center text-white py-2 px-4 rounded-lg transition-colors hover:shadow-lg"
+                          className="inline-block w-full text-center text-white py-2 px-4 rounded-lg transition-colors hover:shadow-sm"
                           style={{ backgroundColor: primaryColor }}
                         >
                           View Details
@@ -678,12 +678,12 @@ export default function Matching({
                             87% Match
                           </span>
                         </div>
-                        <p className="text-gray-600 text-sm mb-4">
+                        <p className="text-slate-600 text-sm mb-4">
                           Simulate cyber attacks to identify vulnerabilities
                         </p>
                         <a
                           href="/results/technical/penetration-tester"
-                          className="inline-block w-full text-center text-white py-2 px-4 rounded-lg transition-colors hover:shadow-lg"
+                          className="inline-block w-full text-center text-white py-2 px-4 rounded-lg transition-colors hover:shadow-sm"
                           style={{ backgroundColor: secondaryColor }}
                         >
                           View Details
@@ -694,7 +694,7 @@ export default function Matching({
 
                   {assessmentResults?.roleCategory === "non-technical" && (
                     <div className="space-y-4">
-                      <h4 className="font-semibold text-gray-900 text-center mb-2">
+                      <h4 className="font-semibold text-slate-900 text-center mb-2">
                         Your Non-Technical Role Matches
                       </h4>
 
@@ -716,13 +716,13 @@ export default function Matching({
                             92% Match
                           </span>
                         </div>
-                        <p className="text-gray-600 text-sm mb-4">
+                        <p className="text-slate-600 text-sm mb-4">
                           Ensure compliance with security policies and
                           regulations
                         </p>
                         <a
                           href="/results/non-technical/grc-specialist"
-                          className="inline-block w-full text-center text-white py-2 px-4 rounded-lg transition-colors hover:shadow-lg"
+                          className="inline-block w-full text-center text-white py-2 px-4 rounded-lg transition-colors hover:shadow-sm"
                           style={{ backgroundColor: primaryColor }}
                         >
                           View Details
@@ -750,12 +750,12 @@ export default function Matching({
                             84% Match
                           </span>
                         </div>
-                        <p className="text-gray-600 text-sm mb-4">
+                        <p className="text-slate-600 text-sm mb-4">
                           Educate employees about security best practices
                         </p>
                         <a
                           href="/results/non-technical/security-trainer"
-                          className="inline-block w-full text-center text-white py-2 px-4 rounded-lg transition-colors hover:shadow-lg"
+                          className="inline-block w-full text-center text-white py-2 px-4 rounded-lg transition-colors hover:shadow-sm"
                           style={{ backgroundColor: secondaryColor }}
                         >
                           View Details
@@ -776,16 +776,16 @@ export default function Matching({
               ) : (
                 <div className="grid gap-4">
                   <div className="space-y-4">
-                    <h4 className="font-semibold text-gray-500 text-center mb-2">
+                    <h4 className="font-semibold text-slate-500 text-center mb-2">
                       Your Personalized Matches
                     </h4>
                     {[1, 2].map((item) => (
                       <div
                         key={item}
-                        className="bg-gray-100 p-6 rounded-xl border border-gray-200"
+                        className="bg-slate-100 p-6 rounded-xl border border-slate-200"
                       >
                         <div className="flex items-center justify-center h-20">
-                          <span className="text-gray-500 font-medium flex items-center space-x-2">
+                          <span className="text-slate-500 font-medium flex items-center space-x-2">
                             <span>🔒</span>
                             <span>Locked - Complete Registration</span>
                           </span>
@@ -797,7 +797,7 @@ export default function Matching({
               )}
             </div>
 
-            <p className="text-sm text-gray-500 max-w-2xl mx-auto">
+            <p className="text-sm text-slate-500 max-w-2xl mx-auto">
               Your information helps us improve our recommendations and keep you
               updated with relevant cybersecurity resources from {company?.name}
               .
@@ -806,13 +806,13 @@ export default function Matching({
         </div>
       </main>
 
-      <footer className="bg-gray-900 py-6 mt-12">
+      <footer className="bg-slate-900 py-6 mt-12">
         <div className="container mx-auto px-4 text-center">
           <p className="text-white text-sm">
             © {new Date().getFullYear()} {company?.name} • Powered by Cyber
             Career Paths Finder
           </p>
-          <p className="text-gray-400 text-xs mt-1">{company?.website_url}</p>
+          <p className="text-slate-400 text-xs mt-1">{company?.website_url}</p>
         </div>
       </footer>
     </div>
@@ -821,21 +821,21 @@ export default function Matching({
 
 // Skeleton Loader Component (same as before)
 const MatchingSkeletonLoader = () => (
-  <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 animate-pulse">
+  <div className="min-h-screen bg-[#F7F9FB] animate-pulse">
     {/* Header Skeleton */}
-    <div className="bg-gray-300 py-6">
+    <div className="bg-slate-300 py-6">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <div className="w-16 h-16 bg-gray-400 rounded-xl"></div>
+            <div className="w-16 h-16 bg-slate-400 rounded-xl"></div>
             <div className="space-y-2">
-              <div className="h-4 bg-gray-400 rounded w-24"></div>
-              <div className="h-6 bg-gray-400 rounded w-32"></div>
+              <div className="h-4 bg-slate-400 rounded w-24"></div>
+              <div className="h-6 bg-slate-400 rounded w-32"></div>
             </div>
           </div>
           <div className="space-y-1">
-            <div className="h-3 bg-gray-400 rounded w-20"></div>
-            <div className="h-5 bg-gray-400 rounded w-16"></div>
+            <div className="h-3 bg-slate-400 rounded w-20"></div>
+            <div className="h-5 bg-slate-400 rounded w-16"></div>
           </div>
         </div>
       </div>
@@ -845,32 +845,32 @@ const MatchingSkeletonLoader = () => (
     <main className="container mx-auto px-4 py-8">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* How We Match Section Skeleton */}
-        <div className="bg-white rounded-2xl shadow-sm p-8 border border-gray-200">
+        <div className="bg-white rounded-2xl shadow-sm p-8 border border-slate-200">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-gray-300 rounded-2xl mx-auto mb-4"></div>
-            <div className="h-8 bg-gray-300 rounded w-64 mx-auto mb-3"></div>
-            <div className="h-4 bg-gray-200 rounded w-96 mx-auto"></div>
+            <div className="w-16 h-16 bg-slate-300 rounded-2xl mx-auto mb-4"></div>
+            <div className="h-8 bg-slate-300 rounded w-64 mx-auto mb-3"></div>
+            <div className="h-4 bg-slate-200 rounded w-96 mx-auto"></div>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 mb-8">
             {[1, 2, 3].map((item) => (
-              <div key={item} className="bg-gray-50 rounded-xl p-6">
-                <div className="w-12 h-12 bg-gray-300 rounded-full mx-auto mb-4"></div>
-                <div className="h-4 bg-gray-300 rounded w-3/4 mx-auto mb-3"></div>
-                <div className="h-3 bg-gray-200 rounded w-full mb-1"></div>
-                <div className="h-3 bg-gray-200 rounded w-5/6"></div>
+              <div key={item} className="bg-slate-50 rounded-xl p-6">
+                <div className="w-12 h-12 bg-slate-300 rounded-full mx-auto mb-4"></div>
+                <div className="h-4 bg-slate-300 rounded w-3/4 mx-auto mb-3"></div>
+                <div className="h-3 bg-slate-200 rounded w-full mb-1"></div>
+                <div className="h-3 bg-slate-200 rounded w-5/6"></div>
               </div>
             ))}
           </div>
 
-          <div className="bg-gray-100 rounded-xl p-6">
-            <div className="h-5 bg-gray-300 rounded w-48 mb-3"></div>
-            <div className="h-3 bg-gray-200 rounded w-64 mb-4"></div>
+          <div className="bg-slate-100 rounded-xl p-6">
+            <div className="h-5 bg-slate-300 rounded w-48 mb-3"></div>
+            <div className="h-3 bg-slate-200 rounded w-64 mb-4"></div>
             <div className="grid md:grid-cols-2 gap-3">
               {[1, 2, 3, 4].map((item) => (
                 <div key={item} className="flex items-center space-x-2">
-                  <div className="w-4 h-4 bg-gray-300 rounded"></div>
-                  <div className="h-3 bg-gray-200 rounded w-48"></div>
+                  <div className="w-4 h-4 bg-slate-300 rounded"></div>
+                  <div className="h-3 bg-slate-200 rounded w-48"></div>
                 </div>
               ))}
             </div>
@@ -878,36 +878,36 @@ const MatchingSkeletonLoader = () => (
         </div>
 
         {/* Registration Form Skeleton */}
-        <div className="bg-white rounded-2xl shadow-sm p-8 border border-gray-200">
+        <div className="bg-white rounded-2xl shadow-sm p-8 border border-slate-200">
           <div className="text-center mb-6">
-            <div className="w-12 h-12 bg-gray-300 rounded-full mx-auto mb-3"></div>
-            <div className="h-5 bg-gray-300 rounded w-56 mx-auto mb-2"></div>
-            <div className="h-3 bg-gray-200 rounded w-80 mx-auto"></div>
+            <div className="w-12 h-12 bg-slate-300 rounded-full mx-auto mb-3"></div>
+            <div className="h-5 bg-slate-300 rounded w-56 mx-auto mb-2"></div>
+            <div className="h-3 bg-slate-200 rounded w-80 mx-auto"></div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             {[1, 2, 3, 4, 5, 6].map((item) => (
-              <div key={item} className="h-12 bg-gray-200 rounded-lg"></div>
+              <div key={item} className="h-12 bg-slate-200 rounded-lg"></div>
             ))}
           </div>
 
-          <div className="h-12 bg-gray-300 rounded-lg"></div>
+          <div className="h-12 bg-slate-300 rounded-lg"></div>
         </div>
 
         {/* Results Section Skeleton */}
-        <div className="bg-white rounded-2xl shadow-sm p-8 border border-gray-200">
+        <div className="bg-white rounded-2xl shadow-sm p-8 border border-slate-200">
           <div className="text-center mb-6">
-            <div className="w-12 h-12 bg-gray-300 rounded-full mx-auto mb-3"></div>
-            <div className="h-5 bg-gray-300 rounded w-64 mx-auto mb-2"></div>
-            <div className="h-3 bg-gray-200 rounded w-96 mx-auto"></div>
+            <div className="w-12 h-12 bg-slate-300 rounded-full mx-auto mb-3"></div>
+            <div className="h-5 bg-slate-300 rounded w-64 mx-auto mb-2"></div>
+            <div className="h-3 bg-slate-200 rounded w-96 mx-auto"></div>
           </div>
 
           <div className="space-y-4">
             {[1, 2].map((item) => (
-              <div key={item} className="bg-gray-100 p-6 rounded-xl">
-                <div className="h-6 bg-gray-300 rounded w-32 mb-3"></div>
-                <div className="h-4 bg-gray-200 rounded w-48 mb-4"></div>
-                <div className="h-10 bg-gray-300 rounded"></div>
+              <div key={item} className="bg-slate-100 p-6 rounded-xl">
+                <div className="h-6 bg-slate-300 rounded w-32 mb-3"></div>
+                <div className="h-4 bg-slate-200 rounded w-48 mb-4"></div>
+                <div className="h-10 bg-slate-300 rounded"></div>
               </div>
             ))}
           </div>

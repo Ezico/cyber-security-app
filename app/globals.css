@@ -10,6 +10,17 @@ body {
   .text-balance {
     text-wrap: balance;
   }
+  .font-display {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+  /* Faint grid used behind navy hero sections */
+  .bg-grid-navy {
+    background-image:
+      linear-gradient(rgba(159, 184, 207, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(159, 184, 207, 0.08) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
 }
 
 @layer base {

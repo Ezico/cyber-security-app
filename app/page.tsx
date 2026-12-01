@@ -1,346 +1,269 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import CallUsButton from "@/components/CallUsButton";
+import SiteFooter from "@/components/site/SiteFooter";
+import {
+  ArrowRight,
+  Check,
+  Phone,
+  User,
+  Building2,
+  ClipboardList,
+  Target,
+  Rocket,
+  ShieldCheck,
+} from "lucide-react";
+
+const NAVY = "#0D1E56";
+const BOOKING_URL = "https://cybercareerpaths.as.me/";
+
+const STATS = [
+  { value: "10,000+", label: "Assessments completed" },
+  { value: "95%", label: "Match accuracy" },
+  { value: "50+", label: "Companies trust us" },
+  { value: "5 min", label: "To complete" },
+];
+
+const STEPS = [
+  {
+    icon: ClipboardList,
+    title: "Take the assessment",
+    body: "Quick questions about your skills, experience and how you like to work.",
+  },
+  {
+    icon: Target,
+    title: "Get matched",
+    body: "See the cybersecurity role that fits you best, with a clear match score.",
+  },
+  {
+    icon: Rocket,
+    title: "Start your journey",
+    body: "Follow a learning path, prep for interviews and get a 30-day action plan.",
+  },
+];
+
+function CheckList({ items, light }: { items: string[]; light?: boolean }) {
+  return (
+    <ul className="space-y-3">
+      {items.map((t) => (
+        <li key={t} className="flex items-start gap-3">
+          <span
+            className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${
+              light ? "bg-white/15 text-white" : "bg-[#0D1E56]/10 text-[#0D1E56]"
+            }`}
+          >
+            <Check className="h-3 w-3" strokeWidth={3} />
+          </span>
+          <span className={light ? "text-white/85" : "text-slate-600"}>{t}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Hero Section */}
-      <section
-        className="relative bg-cover bg-center bg-no-repeat min-h-[70vh] flex items-center"
-        style={{
-          backgroundImage: "url('/images/cyber-woman-professional.png')",
-        }}
-      >
-        {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0C1E56]/95 via-[#0C1E56]/85 to-[#9FB8CF]/75"></div>
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
+      {/* Hero */}
+      <section className="relative overflow-hidden" style={{ background: NAVY }}>
+        <div aria-hidden className="absolute inset-0 bg-grid-navy" />
+        <div
+          aria-hidden
+          className="absolute -right-40 -top-40 h-[32rem] w-[32rem] rounded-full opacity-40 blur-3xl"
+          style={{ background: "radial-gradient(circle, #9FB8CF 0%, transparent 65%)" }}
+        />
 
-        {/* Hero Content */}
-        <div className="relative z-10 container mx-auto px-4 py-16">
-          <div className="max-w-6xl mx-auto">
-            <div className="grid lg:grid-cols-2 gap-12 items-center">
-              {/* Left Content */}
-              <div className="text-white">
-                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-                  Find Your Path in Cybersecurity
-                </h1>
-                <p className="text-xl md:text-2xl mb-8 font-light leading-relaxed">
-                  Discover your perfect cybersecurity role with our AI-powered
-                  assessment
-                </p>
-                <p className="text-lg mb-10 opacity-90 leading-relaxed">
-                  Whether you're starting your career or looking to transition,
-                  we match you with roles that fit your skills, personality, and
-                  goals.
-                </p>
-
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <Link href="/categories">
-                    <Button
-                      size="lg"
-                      className="bg-[#9FB8CF] w-full hover:bg-[#9FB8CF]/90 text-[#0C1E56] font-bold text-lg px-8 py-4 rounded-xl shadow-2xl hover:shadow-3xl transition-all duration-300 transform hover:scale-105"
-                    >
-                      Start Free Assessment
-                    </Button>
-                  </Link>
-                  <CallUsButton
-                    className="bg-transparent hover:bg-white/10 border-2 border-white text-white font-bold text-lg px-8 py-4 rounded-xl"
-                    title={"Talk to an Expert"}
-                    link={"https://cybercareerpaths.as.me/"}
-                  />
-                </div>
-              </div>
-
-              {/* Right Content - Quick Stats */}
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
-                <h3 className="text-2xl font-bold text-white mb-6 text-center">
-                  Join Thousands Who Found Their Path
-                </h3>
-                <div className="grid grid-cols-2 gap-6">
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-white mb-2">
-                      10,000+
-                    </div>
-                    <div className="text-white/80">Assessments Completed</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-white mb-2">
-                      95%
-                    </div>
-                    <div className="text-white/80">Match Accuracy</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-white mb-2">
-                      50+
-                    </div>
-                    <div className="text-white/80">Companies Trust Us</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-white mb-2">
-                      5min
-                    </div>
-                    <div className="text-white/80">Assessment Time</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Solutions Section */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Cybersecurity Career Solutions
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Whether you're an individual starting your journey or a company
-              building your team, we have the tools to succeed in cybersecurity.
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="text-white">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-[#C9D8E6]">
+              <ShieldCheck className="h-3.5 w-3.5" /> Free · 5-minute career assessment
+            </span>
+            <h1 className="font-display mt-5 text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl">
+              Find where you fit in <span className="text-[#9FB8CF]">cybersecurity.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/75">
+              Starting out or switching careers, our assessment matches you with the role that suits your skills,
+              personality and goals, then shows you how to get there.
             </p>
-          </div>
 
-          <div className="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-            {/* Individual Solution */}
-            <Card className="border-0 shadow-2xl rounded-3xl overflow-hidden hover:shadow-3xl transition-all duration-300">
-              <CardContent className="p-0">
-                <div className="bg-gradient-to-br from-[#0C1E56] to-[#1E3A8A] p-8 text-white">
-                  <h3 className="text-2xl font-bold mb-2">For Individuals</h3>
-                  <p className="text-blue-100">
-                    Find your perfect cybersecurity career path
-                  </p>
-                </div>
-                <div className="p-8">
-                  <div className="space-y-4 mb-8">
-                    <div className="flex items-start space-x-3">
-                      <div className="flex-shrink-0 w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mt-1">
-                        <span className="text-green-600 font-bold text-sm">
-                          ✓
-                        </span>
-                      </div>
-                      <span className="text-gray-700">
-                        Personalized role matching based on your background
-                      </span>
-                    </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="flex-shrink-0 w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mt-1">
-                        <span className="text-green-600 font-bold text-sm">
-                          ✓
-                        </span>
-                      </div>
-                      <span className="text-gray-700">
-                        Clear pathways for technical and non-technical
-                        professionals
-                      </span>
-                    </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="flex-shrink-0 w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mt-1">
-                        <span className="text-green-600 font-bold text-sm">
-                          ✓
-                        </span>
-                      </div>
-                      <span className="text-gray-700">
-                        AI-powered interview preparation
-                      </span>
-                    </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="flex-shrink-0 w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mt-1">
-                        <span className="text-green-600 font-bold text-sm">
-                          ✓
-                        </span>
-                      </div>
-                      <span className="text-gray-700">
-                        Custom 30-day action plan
-                      </span>
-                    </div>
-                  </div>
-                  <CallUsButton
-                    title="Start Your Journey"
-                    link="/categories"
-                    className="w-full bg-[#0C1E56] hover:bg-[#0C1E56]/90 text-[#fff] font-bold py-4 rounded-xl"
-                  />
-                  {/* <Link href="/categories" className="w-full">
-                    <Button className="w-full bg-[#0C1E56] hover:bg-[#0C1E56]/90 text-white font-bold py-4 rounded-xl"></Button>
-                  </Link> */}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Company Solution */}
-            <Card className="border-0 shadow-2xl rounded-3xl overflow-hidden hover:shadow-3xl transition-all duration-300">
-              <CardContent className="p-0">
-                <div className="bg-gradient-to-br from-[#9FB8CF] to-[#7EA8D9] p-8 text-[#0C1E56]">
-                  <h3 className="text-2xl font-bold mb-2">For Companies</h3>
-                  <p className="text-blue-900/80">
-                    Build and assess your cybersecurity talent
-                  </p>
-                </div>
-                <div className="p-8">
-                  <div className="space-y-4 mb-8">
-                    <div className="flex items-start space-x-3">
-                      <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mt-1">
-                        <span className="text-blue-600 font-bold text-sm">
-                          ✓
-                        </span>
-                      </div>
-                      <span className="text-gray-700">
-                        Custom assessment portals for your organization
-                      </span>
-                    </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mt-1">
-                        <span className="text-blue-600 font-bold text-sm">
-                          ✓
-                        </span>
-                      </div>
-                      <span className="text-gray-700">
-                        Team skill gap analysis and reporting
-                      </span>
-                    </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mt-1">
-                        <span className="text-blue-600 font-bold text-sm">
-                          ✓
-                        </span>
-                      </div>
-                      <span className="text-gray-700">
-                        Bulk candidate assessment management
-                      </span>
-                    </div>
-                    <div className="flex items-start space-x-3">
-                      <div className="flex-shrink-0 w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mt-1">
-                        <span className="text-blue-600 font-bold text-sm">
-                          ✓
-                        </span>
-                      </div>
-                      <span className="text-gray-700">
-                        Enterprise-grade security and compliance
-                      </span>
-                    </div>
-                  </div>
-                  <CallUsButton
-                    title="Get Started"
-                    link="/auth/sign-in"
-                    className="w-full bg-[#0C1E56] hover:bg-[#0C1E56]/90 text-[#ffffff] font-bold py-4 rounded-xl"
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works Section */}
-      <section className="py-16 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              How It Works
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Get matched with your ideal cybersecurity role in three simple
-              steps
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {/* Step 1 */}
-            <div className="text-center">
-              <div className="w-20 h-20 bg-[#0C1E56] rounded-full flex items-center justify-center mx-auto mb-6">
-                <span className="text-white text-2xl font-bold">1</span>
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
-                Take Assessment
-              </h3>
-              <p className="text-gray-600">
-                Complete our 5-minute assessment covering skills, experience,
-                and personality traits
-              </p>
-            </div>
-
-            {/* Step 2 */}
-            <div className="text-center">
-              <div className="w-20 h-20 bg-[#0C1E56] rounded-full flex items-center justify-center mx-auto mb-6">
-                <span className="text-white text-2xl font-bold">2</span>
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
-                Get Matched
-              </h3>
-              <p className="text-gray-600">
-                Receive your personalized role recommendations with detailed
-                match scores
-              </p>
-            </div>
-
-            {/* Step 3 */}
-            <div className="text-center">
-              <div className="w-20 h-20 bg-[#0C1E56] rounded-full flex items-center justify-center mx-auto mb-6">
-                <span className="text-white text-2xl font-bold">3</span>
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-4">
-                Start Your Journey
-              </h3>
-              <p className="text-gray-600">
-                Access customized learning paths, interview prep, and career
-                guidance
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-16 bg-gradient-to-r from-[#0C1E56] to-[#1E3A8A]">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-4xl font-bold text-white mb-6">
-            Ready to Discover Your Cybersecurity Path?
-          </h2>
-          <p className="text-xl text-blue-100 mb-10 max-w-2xl mx-auto">
-            Join thousands of professionals who have found their perfect role in
-            cybersecurity
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/categories">
-              <Button
-                size="lg"
-                className="bg-[#9FB8CF] w-full hover:bg-[#9FB8CF]/90 text-[#0C1E56] font-bold text-lg px-8 py-4 rounded-xl"
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href="/categories"
+                className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#9FB8CF] px-6 font-semibold text-[#0D1E56] transition-colors hover:bg-[#B4C8DA]"
               >
-                Start Free Assessment
-              </Button>
-            </Link>
-            <CallUsButton
-              title="Get Started"
-              link="/auth/sign-in"
-              className="bg-transparent hover:bg-white/10 border-2 border-white text-white font-bold text-lg px-8 py-4 rounded-xl"
-            />
+                Start free assessment
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <a
+                href={BOOKING_URL}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/25 px-6 font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                <Phone className="h-4 w-4" /> Talk to an expert
+              </a>
+            </div>
+          </div>
+
+          {/* Visual */}
+          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+            <div className="overflow-hidden rounded-[2rem] border border-white/10 shadow-2xl shadow-black/30">
+              <img
+                src="/images/cyber-woman-professional.png"
+                alt="Cybersecurity professional at work"
+                className="aspect-[4/5] w-full object-cover sm:aspect-[5/4] lg:aspect-[4/5]"
+              />
+            </div>
+            <div className="absolute -bottom-5 left-4 right-4 sm:left-auto sm:right-[-1rem] sm:w-64 rounded-2xl bg-white p-4 shadow-xl">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Your best match</p>
+              <div className="mt-1 flex items-baseline justify-between">
+                <p className="font-display text-lg font-bold text-[#0D1E56]">SOC Analyst</p>
+                <p className="text-sm font-bold text-emerald-600">92%</p>
+              </div>
+              <div className="mt-2 h-1.5 rounded-full bg-slate-100">
+                <div className="h-1.5 w-[92%] rounded-full bg-[#0D1E56]" />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-900 py-12">
-        <div className="container mx-auto px-4">
-          <div className="text-center text-gray-400">
-            <p className="text-lg font-medium mb-4">
-              © {new Date().getFullYear()} Cyber Career Paths Finder. All rights
-              reserved.
-            </p>
-            <div className="flex justify-center space-x-6 text-sm">
-              <a href="#" className="hover:text-white transition-colors">
-                Privacy Policy
-              </a>
-              <a href="#" className="hover:text-white transition-colors">
-                Terms of Service
-              </a>
-              <a href="#" className="hover:text-white transition-colors">
-                Contact
-              </a>
+      {/* Stats strip */}
+      <section className="border-b border-slate-100">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-y-8 px-4 py-10 sm:px-6 md:grid-cols-4">
+          {STATS.map((s) => (
+            <div key={s.label} className="text-center md:border-l md:border-slate-100 md:first:border-l-0">
+              <p className="font-display text-3xl font-extrabold text-[#0D1E56] sm:text-4xl">{s.value}</p>
+              <p className="mt-1 text-sm text-slate-500">{s.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Solutions */}
+      <section className="py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold uppercase tracking-wider text-[#5B7A99]">Who it's for</p>
+            <h2 className="font-display mt-2 text-3xl font-extrabold text-[#0D1E56] sm:text-4xl">
+              Built for people and the teams that hire them
+            </h2>
+          </div>
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-2">
+            <div className="flex flex-col rounded-3xl p-8 text-white" style={{ background: NAVY }}>
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10">
+                <User className="h-5 w-5" />
+              </span>
+              <h3 className="font-display mt-5 text-2xl font-bold">For individuals</h3>
+              <p className="mt-1 text-white/70">Find the cybersecurity role that fits you.</p>
+              <div className="mt-6 flex-1">
+                <CheckList
+                  light
+                  items={[
+                    "Role matching based on your background",
+                    "Paths for technical and non-technical people",
+                    "AI-powered interview preparation",
+                    "A custom 30-day action plan",
+                  ]}
+                />
+              </div>
+              <Link
+                href="/categories"
+                className="group mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white font-semibold text-[#0D1E56] transition-colors hover:bg-[#E8EEF4]"
+              >
+                Start your journey
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+
+            <div className="flex flex-col rounded-3xl border border-slate-200 bg-[#F4F7FA] p-8">
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#0D1E56]/10 text-[#0D1E56]">
+                <Building2 className="h-5 w-5" />
+              </span>
+              <h3 className="font-display mt-5 text-2xl font-bold text-[#0D1E56]">For companies</h3>
+              <p className="mt-1 text-slate-500">Assess and grow your cybersecurity talent.</p>
+              <div className="mt-6 flex-1">
+                <CheckList
+                  items={[
+                    "Your own branded assessment portal",
+                    "Skill gap analysis and reporting",
+                    "Manage every candidate in one place",
+                    "Enterprise-grade security and compliance",
+                  ]}
+                />
+              </div>
+              <Link
+                href="/auth/sign-in"
+                className="group mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#0D1E56] font-semibold text-white transition-colors hover:bg-[#162B70]"
+              >
+                Get started
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
             </div>
           </div>
         </div>
-      </footer>
+      </section>
+
+      {/* How it works */}
+      <section className="bg-[#F4F7FA] py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold uppercase tracking-wider text-[#5B7A99]">How it works</p>
+            <h2 className="font-display mt-2 text-3xl font-extrabold text-[#0D1E56] sm:text-4xl">
+              Three steps to your matched role
+            </h2>
+          </div>
+
+          <ol className="mt-10 grid gap-6 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="relative rounded-3xl border border-slate-200 bg-white p-7">
+                <div className="flex items-center justify-between">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#0D1E56] text-white">
+                    <s.icon className="h-5 w-5" />
+                  </span>
+                  <span className="font-display text-5xl font-extrabold text-slate-100">0{i + 1}</span>
+                </div>
+                <h3 className="font-display mt-5 text-xl font-bold text-[#0D1E56]">{s.title}</h3>
+                <p className="mt-2 leading-relaxed text-slate-600">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div
+            className="relative overflow-hidden rounded-[2rem] px-6 py-14 text-center sm:px-12"
+            style={{ background: NAVY }}
+          >
+            <div aria-hidden className="absolute inset-0 bg-grid-navy" />
+            <div className="relative">
+              <h2 className="font-display mx-auto max-w-2xl text-3xl font-extrabold text-white sm:text-4xl">
+                Ready to find your cybersecurity path?
+              </h2>
+              <p className="mx-auto mt-4 max-w-xl text-lg text-white/70">
+                Join thousands of people who found the role that fits them.
+              </p>
+              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                <Link
+                  href="/categories"
+                  className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#9FB8CF] px-6 font-semibold text-[#0D1E56] transition-colors hover:bg-[#B4C8DA]"
+                >
+                  Start free assessment
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </Link>
+                <Link
+                  href="/auth/sign-in"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-white/25 px-6 font-semibold text-white transition-colors hover:bg-white/10"
+                >
+                  I'm a company
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <SiteFooter />
     </div>
   );
 }

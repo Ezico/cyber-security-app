@@ -1,4 +1,6 @@
 "use client";
+import PageHeader from "@/components/site/PageHeader";
+import SiteFooter from "@/components/site/SiteFooter";
 
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -316,7 +318,7 @@ function AssessmentContent() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0C1E56]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D1E56]"></div>
       </div>
     );
   }
@@ -324,7 +326,7 @@ function AssessmentContent() {
   if (!hasPaid) {
     return (
       <>
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 py-12 px-4">
+        <div className="min-h-screen bg-[#F7F9FB] py-12 sm:py-16 px-4 text-slate-900">
           <div className="max-w-4xl mx-auto">
             {/* Error Alert */}
             {paymentError && (
@@ -356,17 +358,17 @@ function AssessmentContent() {
 
             {/* Header */}
             <header className="text-center mb-12">
-              <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-800 px-4 py-2 rounded-full text-sm font-medium mb-4">
+              <div className="inline-flex items-center gap-2 bg-[#0D1E56]/[0.06] text-[#0D1E56] px-3 py-1 rounded-full text-xs font-semibold mb-5">
                 <Shield className="h-4 w-4" />
                 Professional Career Assessment
               </div>
-              <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+              <h1 className="font-display text-4xl md:text-5xl font-extrabold leading-[1.05] text-slate-900 mb-4">
                 Discover Your Perfect
-                <span className="text-[#0C1E56] block">
+                <span className="text-[#0D1E56] block sm:inline"> 
                   Cybersecurity Career Path
                 </span>
               </h1>
-              <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              <p className="text-lg text-slate-600 max-w-2xl mx-auto">
                 Take our comprehensive assessment and get personalized career
                 recommendations based on your skills, personality, and
                 experience.
@@ -374,24 +376,24 @@ function AssessmentContent() {
             </header>
 
             {/* Benefits Grid */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-              <Card className="text-center p-6 border-2 border-transparent hover:border-blue-200 transition-all">
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Zap className="h-6 w-6 text-blue-600" />
+            <div className="grid md:grid-cols-3 gap-4 mb-12">
+              <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-none">
+                <div className="w-11 h-11 bg-[#0D1E56] rounded-2xl flex items-center justify-center mb-4">
+                  <Zap className="h-5 w-5 text-white" />
                 </div>
-                <h3 className="font-semibold text-lg mb-2">
-                  15-Minute Assessment
+                <h3 className="font-display font-bold text-lg text-[#0D1E56] mb-1">
+                  5-Minute Assessment
                 </h3>
                 <p className="text-gray-600">
                   Quick but comprehensive evaluation of your strengths
                 </p>
               </Card>
 
-              <Card className="text-center p-6 border-2 border-transparent hover:border-blue-200 transition-all">
-                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Star className="h-6 w-6 text-green-600" />
+              <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-none">
+                <div className="w-11 h-11 bg-[#0D1E56] rounded-2xl flex items-center justify-center mb-4">
+                  <Star className="h-5 w-5 text-white" />
                 </div>
-                <h3 className="font-semibold text-lg mb-2">
+                <h3 className="font-display font-bold text-lg text-[#0D1E56] mb-1">
                   Personalized Results
                 </h3>
                 <p className="text-gray-600">
@@ -399,11 +401,11 @@ function AssessmentContent() {
                 </p>
               </Card>
 
-              <Card className="text-center p-6 border-2 border-transparent hover:border-blue-200 transition-all">
-                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Check className="h-6 w-6 text-purple-600" />
+              <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-none">
+                <div className="w-11 h-11 bg-[#0D1E56] rounded-2xl flex items-center justify-center mb-4">
+                  <Check className="h-5 w-5 text-white" />
                 </div>
-                <h3 className="font-semibold text-lg mb-2">
+                <h3 className="font-display font-bold text-lg text-[#0D1E56] mb-1">
                   Actionable Insights
                 </h3>
                 <p className="text-gray-600">
@@ -414,12 +416,12 @@ function AssessmentContent() {
 
             {/* Pricing Card */}
             <div className="max-w-md mx-auto">
-              <Card className="relative overflow-hidden border-2 border-blue-200 shadow-xl">
-                <div className="absolute top-0 right-0 bg-[#0C1E56] text-white px-4 py-1 text-sm font-medium rounded-bl-lg">
+              <Card className="relative overflow-hidden rounded-3xl border-slate-200 shadow-[0_20px_50px_-20px_rgba(13,30,86,0.35)]">
+                <div className="absolute top-4 right-4 bg-[#0D1E56]/[0.06] text-[#0D1E56] px-2.5 py-1 text-[11px] font-bold tracking-wider rounded-full">
                   ONE-TIME FEE
                 </div>
                 <CardHeader className="text-center pb-4">
-                  <CardTitle className="text-2xl flex items-center justify-center gap-2">
+                  <CardTitle className="font-display text-2xl flex items-center justify-center gap-2 pt-4 text-slate-900">
                     <Lock className="h-5 w-5" />
                     Access Full Assessment
                   </CardTitle>
@@ -430,7 +432,7 @@ function AssessmentContent() {
                 </CardHeader>
                 <CardContent className="text-center space-y-4">
                   <div className="flex items-baseline justify-center gap-1">
-                    <span className="text-4xl font-bold text-gray-900">
+                    <span className="font-display text-5xl font-extrabold text-[#0D1E56]">
                       $5.99
                     </span>
                     <span className="text-gray-600">per assessment</span>
@@ -438,25 +440,25 @@ function AssessmentContent() {
 
                   <div className="space-y-3 text-left">
                     <div className="flex items-center gap-3">
-                      <Check className="h-5 w-5 text-green-500" />
+                      <Check className="h-4 w-4 shrink-0 text-emerald-600" />
                       <span className="text-sm">
-                        15-minute comprehensive assessment
+                        5-minute comprehensive assessment
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Check className="h-5 w-5 text-green-500" />
+                      <Check className="h-4 w-4 shrink-0 text-emerald-600" />
                       <span className="text-sm">
                         Personalized career recommendations
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Check className="h-5 w-5 text-green-500" />
+                      <Check className="h-4 w-4 shrink-0 text-emerald-600" />
                       <span className="text-sm">
                         Technical vs GRC role analysis
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Check className="h-5 w-5 text-green-500" />
+                      <Check className="h-4 w-4 shrink-0 text-emerald-600" />
                       <span className="text-sm">Detailed results report</span>
                     </div>
                   </div>
@@ -467,7 +469,7 @@ function AssessmentContent() {
                       setPaymentError(null); // Clear any previous errors
                       setIsPaymentModalOpen(true);
                     }}
-                    className="w-full py-6 text-lg bg-gradient-to-r from-[#0C1E56] to-[#9FB8CF] hover:from-[#0C1E56]/90 hover:to-[#9FB8CF]/90 text-white"
+                    className="w-full h-12 rounded-xl text-base font-semibold bg-[#0D1E56] hover:bg-[#162B70] text-white"
                     size="lg"
                   >
                     <Zap className="mr-2 h-5 w-5" />
@@ -532,7 +534,7 @@ function AssessmentContent() {
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>Payment Type</span>
-                  <span className="text-blue-600 font-semibold">
+                  <span className="text-[#0D1E56] font-semibold">
                     One-time payment
                   </span>
                 </div>
@@ -545,7 +547,7 @@ function AssessmentContent() {
               <Button
                 onClick={handlePayment}
                 disabled={!email || isProcessing}
-                className="w-full py-6 bg-[#0C1E56] hover:bg-[#0C1E56]/90 text-white"
+                className="w-full h-12 rounded-xl font-semibold bg-[#0D1E56] hover:bg-[#162B70] text-white"
               >
                 {isProcessing ? (
                   <>
@@ -574,7 +576,7 @@ function AssessmentContent() {
   if (bankLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0C1E56]"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D1E56]"></div>
       </div>
     );
   }
@@ -600,36 +602,29 @@ function AssessmentContent() {
       : !!answers[currentQuestionData.id]);
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="bg-gradient-to-r from-[#0C1E56] to-[#9FB8CF] py-6">
-        <div className="container mx-auto px-4">
-          <h1 className="text-3xl md:text-4xl font-bold text-white text-center">
-            Cyber Career Paths Finder
-          </h1>
-          <p className="text-white text-center mt-2">Career Assessment</p>
-        </div>
-      </header>
+    <div className="flex flex-col min-h-screen bg-[#F7F9FB] text-slate-900">
+      <PageHeader eyebrow="Cyber Career Paths" title="Career Assessment" />
 
       <main className="flex-1 container mx-auto px-4 py-8">
         <div className="max-w-3xl mx-auto">
           <div className="mb-6">
             <div className="flex justify-between items-center mb-2">
-              <span className="text-sm text-gray-500">Progress</span>
-              <span className="text-sm font-medium">
+              <span className="text-sm font-medium text-slate-500">Progress</span>
+              <span className="text-sm font-semibold text-[#0D1E56]">
                 {Math.round(progress)}%
               </span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
+            <div className="w-full bg-slate-200 rounded-full h-2">
               <div
-                className="bg-[#0C1E56] h-2 rounded-full transition-all duration-300"
+                className="bg-[#0D1E56] h-2 rounded-full transition-all duration-300"
                 style={{ width: `${progress}%` }}
               />
             </div>
           </div>
 
-          <Card className="shadow-md">
+          <Card className="rounded-3xl border-slate-200 shadow-sm">
             <CardHeader>
-              <CardTitle>{currentSectionData?.title}</CardTitle>
+              <CardTitle className="text-xs font-semibold uppercase tracking-wider text-[#5B7A99]">{currentSectionData?.title}</CardTitle>
               <CardDescription>
                 {currentSectionData?.description}
               </CardDescription>
@@ -637,7 +632,7 @@ function AssessmentContent() {
             <CardContent>
               {currentQuestionData && (
                 <div className="space-y-4">
-                  <h3 className="text-lg font-medium">
+                  <h3 className="font-display text-xl font-bold text-[#0D1E56]">
                     {currentQuestionData.question}
                   </h3>
 
@@ -647,22 +642,14 @@ function AssessmentContent() {
                         const currentAnswers =
                           (answers[currentQuestionData.id] as string[]) || [];
                         return (
-                          <div
-                            key={option.value}
-                            className="flex items-center space-x-2"
-                          >
+                          <Label key={option.value} htmlFor={option.value} className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-[15px] font-normal leading-snug text-slate-700 transition-colors hover:border-[#0D1E56]/40 has-[[data-state=checked]]:border-[#0D1E56] has-[[data-state=checked]]:bg-[#0D1E56]/[0.04] has-[[data-state=checked]]:text-[#0D1E56]">
                             <Checkbox
                               id={option.value}
                               checked={currentAnswers.includes(option.value)}
                               onCheckedChange={() => handleAnswer(option.value)}
                             />
-                            <Label
-                              htmlFor={option.value}
-                              className="cursor-pointer"
-                            >
-                              {option.label}
-                            </Label>
-                          </div>
+                            {option.label}
+                          </Label>
                         );
                       })}
                     </div>
@@ -673,28 +660,20 @@ function AssessmentContent() {
                       className="space-y-3"
                     >
                       {currentQuestionData.options.map((option) => (
-                        <div
-                          key={option.value}
-                          className="flex items-center space-x-2"
-                        >
+                        <Label key={option.value} htmlFor={option.value} className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-[15px] font-normal leading-snug text-slate-700 transition-colors hover:border-[#0D1E56]/40 has-[[data-state=checked]]:border-[#0D1E56] has-[[data-state=checked]]:bg-[#0D1E56]/[0.04] has-[[data-state=checked]]:text-[#0D1E56]">
                           <RadioGroupItem
                             value={option.value}
                             id={option.value}
                           />
-                          <Label
-                            htmlFor={option.value}
-                            className="cursor-pointer"
-                          >
-                            {option.label}
-                          </Label>
-                        </div>
+                          {option.label}
+                        </Label>
                       ))}
                     </RadioGroup>
                   )}
                 </div>
               )}
             </CardContent>
-            <CardFooter className="flex justify-between">
+            <CardFooter className="flex justify-between border-t border-slate-100 pt-6">
               <Button
                 variant="outline"
                 onClick={handlePrevious}
@@ -706,7 +685,7 @@ function AssessmentContent() {
               <Button
                 onClick={handleNext}
                 disabled={!canProceed || isSubmitting}
-                className="bg-[#0C1E56] hover:bg-[#0C1E56]/90 text-white"
+                className="bg-[#0D1E56] hover:bg-[#0D1E56]/90 text-white"
               >
                 {isSubmitting
                   ? "Saving..."
@@ -719,8 +698,7 @@ function AssessmentContent() {
             </CardFooter>
           </Card>
 
-          <div className="mt-5 flex justify-center">
-            <br />
+          <div className="mt-6 flex justify-center">
             <CallUsButton
               title={"Need help? give us a call"}
               link={"https://cybercareerpaths.as.me/"}
@@ -729,12 +707,7 @@ function AssessmentContent() {
         </div>
       </main>
 
-      <footer className="bg-[#0C1E56] py-4">
-        <div className="container mx-auto px-4 text-center text-white text-sm">
-          © {new Date().getFullYear()} Cyber Career Paths Finder. All rights
-          reserved.
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
@@ -744,7 +717,7 @@ export default function AssessmentWithDB() {
     <Suspense
       fallback={
         <div className="flex items-center justify-center min-h-screen">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0C1E56]"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D1E56]"></div>
         </div>
       }
     >
