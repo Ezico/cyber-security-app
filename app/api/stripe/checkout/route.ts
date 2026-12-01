@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     }
     const quantity = 1;
 
-    // Only this company's admin (or a super admin) can start its checkout.
+    // Only this company's own admin can start its checkout.
     const auth = await requireCompanyAdmin(req, slug);
     if (!auth.ok) return auth.response;
     const supabase = auth.db;

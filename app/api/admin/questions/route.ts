@@ -1,106 +1,93 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
+import { NextResponse } from "next/server";
+import { createAdminClient } from "@/utils/supabaseAdmin";
+import { parseQuestionBody, writeOptions, QUESTION_SELECT } from "./shared";
 
-const supabaseUrl = process.env.SUPABASE_URL!
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
+// Super admin only (enforced by middleware for /api/admin/*).
+export const dynamic = "force-dynamic";
 
-const supabase = createClient(supabaseUrl, supabaseServiceKey, {
-  auth: { persistSession: false },
-})
-
-export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url)
-    const type = searchParams.get("type")
-
-    let query = supabase
-      .from("assessment_questions")
-      .select(`
-        *,
-        assessment_question_options (*)
-      `)
-      .order("order_index")
-
-    if (type) {
-      query = query.eq("question_type", type)
-    }
-
-    const { data, error } = await query
-
-    if (error) {
-      console.error("Error fetching questions:", error)
-      return NextResponse.json({ error: error.message }, { status: 500 })
-    }
-
-    return NextResponse.json(data)
-  } catch (error) {
-    console.error("API error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+// GET — every section with all its questions and options (inactive included),
+// in display order.
+export async function GET() {
+  const db = createAdminClient();
+  const { data, error } = await db
+    .from("sections")
+    .select(`id, key, title, description, order_index, assessment_questions (${QUESTION_SELECT})`)
+    .order("order_index");
+  if (error) {
+    console.error("Error loading question bank:", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
+
+  const byOrder = (a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0);
+  const sections = (data || []).map((s: any) => ({
+    ...s,
+    assessment_questions: undefined,
+    questions: (s.assessment_questions || []).sort(byOrder).map((q: any) => ({
+      ...q,
+      options: (q.assessment_question_options || []).sort(byOrder),
+      assessment_question_options: undefined,
+    })),
+  }));
+  return NextResponse.json({ sections });
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json()
-    const { question_text, question_type, category, subcategory, weight, is_required, options } = body
+// POST — create a question at the end of its section.
+export async function POST(req: Request) {
+  const db = createAdminClient();
+  const parsed = parseQuestionBody(await req.json().catch(() => ({})));
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const q = parsed.value;
 
-    // Insert question
-    const { data: questionData, error: questionError } = await supabase
-      .from("assessment_questions")
-      .insert({
-        question_text,
-        question_type,
-        category,
-        subcategory,
-        weight: weight || 1.0,
-        is_required: is_required !== false,
-      })
-      .select()
-      .single()
+  const { data: section } = await db
+    .from("sections")
+    .select("id, key")
+    .eq("id", q.section_id)
+    .single();
+  if (!section) return NextResponse.json({ error: "Section not found" }, { status: 400 });
 
-    if (questionError) {
-      console.error("Error creating question:", questionError)
-      return NextResponse.json({ error: questionError.message }, { status: 500 })
-    }
+  const { data: existing } = await db
+    .from("assessment_questions")
+    .select("question_key, order_index")
+    .eq("section_id", section.id);
 
-    // Insert options if provided
-    if (options && options.length > 0) {
-      const optionsToInsert = options.map((option: any, index: number) => ({
-        question_id: questionData.id,
-        option_text: option.option_text,
-        option_value: option.option_value,
-        technical_score: option.technical_score || 0,
-        non_technical_score: option.non_technical_score || 0,
-        role_scores: option.role_scores || {},
-        order_index: index,
-      }))
+  // Answers are stored under question_key, so it must be unique and never reused.
+  const { data: allKeys } = await db
+    .from("assessment_questions")
+    .select("question_key")
+    .like("question_key", `${section.key}_%`);
+  const taken = new Set((allKeys || []).map((r: any) => r.question_key));
+  let n = (existing || []).length + 1;
+  while (taken.has(`${section.key}_${n}`)) n++;
 
-      const { error: optionsError } = await supabase.from("assessment_question_options").insert(optionsToInsert)
+  const nextOrder = Math.max(0, ...(existing || []).map((r: any) => r.order_index ?? 0)) + 1;
+  // question_type has a DB check limited to these three; other sections are
+  // scored and saved with "experience" (see splitResponses).
+  const type = ["personality", "skills", "experience"].includes(section.key) ? section.key : "experience";
 
-      if (optionsError) {
-        console.error("Error creating options:", optionsError)
-        return NextResponse.json({ error: optionsError.message }, { status: 500 })
-      }
-    }
-
-    // Fetch the complete question with options
-    const { data: completeQuestion, error: fetchError } = await supabase
-      .from("assessment_questions")
-      .select(`
-        *,
-        assessment_question_options (*)
-      `)
-      .eq("id", questionData.id)
-      .single()
-
-    if (fetchError) {
-      console.error("Error fetching complete question:", fetchError)
-      return NextResponse.json({ error: fetchError.message }, { status: 500 })
-    }
-
-    return NextResponse.json(completeQuestion, { status: 201 })
-  } catch (error) {
-    console.error("API error:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+  const { data: created, error } = await db
+    .from("assessment_questions")
+    .insert({
+      question_key: `${section.key}_${n}`,
+      section_id: section.id,
+      question_text: q.question_text,
+      question_type: type,
+      category: type,
+      is_multi_select: q.is_multi_select,
+      is_active: q.is_active,
+      is_required: true,
+      order_index: nextOrder,
+    })
+    .select("id")
+    .single();
+  if (error || !created) {
+    console.error("Error creating question:", error);
+    return NextResponse.json({ error: error?.message || "Couldn't create the question" }, { status: 500 });
   }
+
+  const optErr = await writeOptions(db, created.id, q.options);
+  if (optErr) {
+    await db.from("assessment_questions").delete().eq("id", created.id);
+    return NextResponse.json({ error: optErr }, { status: 500 });
+  }
+  return NextResponse.json({ id: created.id }, { status: 201 });
 }

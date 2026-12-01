@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import CallUsButton from "./CallUsButton";
 
 // Pages that render their own header, so the site navbar is hidden there.
-const HIDDEN_ON = ["/matching-single"];
+const HIDDEN_ON = ["/matching-single", "/dashboard", "/admin"];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);

@@ -1,44 +1,77 @@
 "use client";
-import { useState, useEffect } from "react";
-import { fetchCompanySubscription } from "@/utils/billing";
+import { useState, useEffect, Suspense } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 import {
-  FaCreditCard,
-  FaReceipt,
-  FaCrown,
-  FaCheck,
-  FaShieldAlt,
-  FaExclamationTriangle,
-  FaArrowRight,
-} from "react-icons/fa";
-import { useParams } from "next/navigation";
-import { ca } from "date-fns/locale";
-import Link from "next/link";
+  Crown,
+  CreditCard,
+  Receipt,
+  Check,
+  ArrowRight,
+  LifeBuoy,
+  Infinity as InfinityIcon,
+  PartyPopper,
+  TriangleAlert,
+  X,
+  FileDown,
+} from "lucide-react";
+import { fetchCompanySubscription } from "@/utils/billing";
+import { useBrand, tint, onColor } from "@/components/dashboard/brand";
+import {
+  Card,
+  Button,
+  SectionTitle,
+  IconBlob,
+  Pill,
+  Skeleton,
+  type Tone,
+} from "@/components/dashboard/ui";
+
+const PRICE = 29; // USD / month — matches STRIPE_MONTHLY_PRICE_ID
+
+const STATUS: Record<string, { label: string; tone: Tone }> = {
+  active: { label: "Active", tone: "mint" },
+  trialing: { label: "Trial", tone: "sky" },
+  past_due: { label: "Payment due", tone: "sun" },
+  unpaid: { label: "Unpaid", tone: "rose" },
+  incomplete: { label: "Incomplete", tone: "sun" },
+  canceled: { label: "Cancelled", tone: "rose" },
+};
+
+const planFeatures = [
+  { text: "Unlimited student assessments", emoji: "🎯" },
+  { text: "Analytics dashboard", emoji: "📊" },
+  { text: "Your logo & brand colours", emoji: "🎨" },
+  { text: "Priority email support", emoji: "💌" },
+];
+
 const BillingPage = () => {
+  const brand = useBrand();
   const [subscription, setSubscription] = useState<any>(null);
   const [invoices, setInvoices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
-  const params = useParams(); // dynamic route param
+  const [error, setError] = useState<string | null>(null);
+  const params = useParams();
+  const search = useSearchParams();
   const slug = params?.id as string;
+  const [notice, setNotice] = useState<"success" | "canceled" | null>(
+    search.get("success") ? "success" : search.get("canceled") ? "canceled" : null
+  );
 
   useEffect(() => {
     const loadBilling = async () => {
       setLoading(true);
       try {
-        // fetch subscription info from supabase
-        const subscription = await fetchCompanySubscription(slug);
-        setSubscription(subscription);
-        console.log(subscription);
-        // fetch invoices from stripe via API
-        if (subscription?.stripe_customer_id) {
+        const sub = await fetchCompanySubscription(slug);
+        setSubscription(sub);
+        if (sub?.stripe_customer_id) {
           const res = await fetch("/api/stripe/invoices", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ slug }),
           });
           const { invoices } = await res.json();
-          console.log("Fetched invoices:", invoices);
-          setInvoices(invoices);
+          setInvoices(invoices || []);
         }
       } catch (err) {
         console.error("Error loading billing:", err);
@@ -46,492 +79,296 @@ const BillingPage = () => {
         setLoading(false);
       }
     };
-
     loadBilling();
   }, []);
 
-  const handleSubscribe = async () => {
-    const successUrl = `${window.location.origin}/dashboard/${slug}/billing?success=true`;
-    const cancelUrl = `${window.location.origin}/dashboard/${slug}/billing?canceled=true`;
+  const redirectTo = async (endpoint: string, body: object) => {
     setProcessing(true);
-
-    // console.log("here", cancelUrl, successUrl, slug);
+    setError(null);
     try {
-      const res = await fetch("/api/stripe/checkout", {
+      const res = await fetch(endpoint, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          slug,
-          successUrl,
-          cancelUrl,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
       });
-
       const { url, error } = await res.json();
-
-      if (error) {
-        throw new Error(error);
-      }
-
-      if (url) {
-        window.location.href = url;
-      } else {
-        throw new Error("No checkout URL returned");
-      }
-    } catch (error) {
-      console.error("Subscribe error:", error);
-    } finally {
+      if (error) throw new Error(error);
+      if (!url) throw new Error("Stripe didn't return a link. Please try again.");
+      window.location.href = url;
+    } catch (e: any) {
+      console.error(e);
+      setError(e?.message || "Something went wrong. Please try again.");
       setProcessing(false);
     }
   };
 
-  const handlePortal = async () => {
-    const cancelUrl = `${window.location.origin}/dashboard/${slug}/billing?canceled=true`;
-    setProcessing(true);
-    try {
-      const res = await fetch("/api/stripe/portal", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ slug: slug, cancelUrl: cancelUrl }),
-      });
+  const handleSubscribe = () =>
+    redirectTo("/api/stripe/checkout", {
+      slug,
+      successUrl: `${window.location.origin}/dashboard/${slug}/billing?success=true`,
+      cancelUrl: `${window.location.origin}/dashboard/${slug}/billing?canceled=true`,
+    });
 
-      const { url, error } = await res.json();
+  const handlePortal = () =>
+    redirectTo("/api/stripe/portal", {
+      slug,
+      cancelUrl: `${window.location.origin}/dashboard/${slug}/billing`,
+    });
 
-      if (error) {
-        throw new Error(error);
-      }
+  const status: string = (subscription?.subscription_status || "").toLowerCase();
+  const isActive = status === "active" || status === "trialing";
+  const hasHistory = !!subscription?.stripe_subscription_id;
+  const isFirstTime = !hasHistory;
+  const statusInfo = STATUS[status];
 
-      if (url) {
-        window.location.href = url;
-      } else {
-        throw new Error("No portal URL returned");
-      }
-    } catch (error) {
-      console.error("Portal error:", error);
-    } finally {
-      setProcessing(false);
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "active":
-        return "bg-green-100 text-green-800 border-green-200";
-      case "past_due":
-        return "bg-yellow-100 text-yellow-800 border-yellow-200";
-      case "canceled":
-        return "bg-red-100 text-red-800 border-red-200";
-      default:
-        return "bg-gray-100 text-gray-800 border-gray-200";
-    }
-  };
-
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case "active":
-        return "Active";
-      case "past_due":
-        return "Past Due";
-      case "canceled":
-        return "Canceled";
-      default:
-        return "Unknown";
-    }
-  };
-
-  const planFeatures = [
-    "Unlimited student assessments",
-    "Advanced analytics dashboard",
-    "Custom company branding",
-    "Priority email support",
-  ];
-
-  const isSubscriptionActive =
-    subscription?.subscription_status === "active" ||
-    subscription?.next_bill !== null ||
-    (subscription?.stripe_customer_id !== null &&
-      subscription?.stripe_customer_id !== null &&
-      subscription?.stripe_subscription_id !== null);
-  const isSubscriptionCanceled =
-    subscription?.subscription_status === "canceled";
-  const isFirstTimeUser = !subscription?.stripe_subscription_id;
-  const hasPreviousSubscription = subscription?.stripe_subscription_id !== null;
+  const fmtDate = (d?: string | number | null) =>
+    d
+      ? new Date(d).toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        })
+      : "—";
 
   if (loading) {
-    return <BillingSkeletonLoader />;
+    return (
+      <div className="max-w-6xl mx-auto space-y-6">
+        <Skeleton className="h-16 w-80" />
+        <Skeleton className="h-56 rounded-[2rem]" />
+        <div className="grid lg:grid-cols-3 gap-6">
+          <Skeleton className="h-64 rounded-3xl lg:col-span-2" />
+          <Skeleton className="h-64 rounded-3xl" />
+        </div>
+      </div>
+    );
   }
 
+  const fg = onColor(brand.primary);
+
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className=" mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
+    <div className="max-w-6xl mx-auto space-y-6 dash-enter">
+      {/* Header */}
+      <div>
+        <h1 className="dash-display text-3xl font-extrabold text-slate-900 tracking-tight">
+          Plan & billing 💳
+        </h1>
+        <p className="text-slate-500 mt-1">One simple plan. No per-seat surprises.</p>
+      </div>
 
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">
-            Billing & Subscription
-          </h1>
-          <p className="text-gray-600 mt-2">
-            Manage your subscription and billing information
+      {/* Return-from-Stripe / error notices */}
+      {(notice || error) && (
+        <div
+          className={`flex items-start gap-3 rounded-3xl px-5 py-4 ${
+            error || notice === "canceled"
+              ? "bg-amber-50 text-amber-800"
+              : "bg-emerald-50 text-emerald-800"
+          }`}
+        >
+          {error || notice === "canceled" ? (
+            <TriangleAlert className="h-5 w-5 mt-0.5 shrink-0" />
+          ) : (
+            <PartyPopper className="h-5 w-5 mt-0.5 shrink-0" />
+          )}
+          <p className="text-sm font-medium flex-1">
+            {error
+              ? error
+              : notice === "success"
+              ? "You're subscribed! 🎉 It can take a few seconds for your plan to show as active. Refresh if it hasn't updated."
+              : "Checkout was cancelled. No charge was made."}
           </p>
+          <button
+            onClick={() => {
+              setNotice(null);
+              setError(null);
+            }}
+            className="rounded-lg p-1 opacity-60 hover:opacity-100"
+            aria-label="Dismiss"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
+      )}
 
-        {/* First-time User Alert */}
-        {isFirstTimeUser && (
-          <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">
-            <div className="flex">
-              <div className="flex-shrink-0">
-                <FaCrown className="h-5 w-5 text-blue-400" />
-              </div>
-              <div className="ml-3">
-                <p className="text-sm text-blue-700">
-                  <span className="font-medium">Get started with CCPF!</span>{" "}
-                  Subscribe to unlock unlimited assessments and advanced
-                  features.
-                </p>
-                <div className="mt-2">
-                  <button
-                    onClick={handleSubscribe}
-                    disabled={processing}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm font-medium flex items-center"
-                  >
-                    {processing ? "Processing..." : "Start Subscription"}
-                    <FaArrowRight className="ml-2" />
-                  </button>
-                </div>
-              </div>
+      {/* Plan hero */}
+      <section
+        className="relative overflow-hidden rounded-[2rem] p-6 sm:p-8 shadow-[0_20px_40px_-20px_rgba(15,23,42,0.35)]"
+        style={{
+          background: `linear-gradient(135deg, ${brand.primary} 0%, ${tint(
+            brand.primary,
+            0.85
+          )} 50%, ${brand.secondary} 130%)`,
+          color: fg,
+        }}
+      >
+        <div
+          aria-hidden
+          className="absolute -right-12 -top-12 h-52 w-52 rounded-full opacity-20"
+          style={{ background: fg }}
+        />
+        <div className="relative flex flex-col md:flex-row md:items-center gap-6">
+          <div className="flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur">
+                <Crown className="h-3.5 w-3.5" />
+                {isActive ? "Your plan" : "Cyber Career Paths plan"}
+              </span>
+              {statusInfo && <Pill tone={statusInfo.tone}>{statusInfo.label}</Pill>}
             </div>
+            <p className="dash-display mt-3 text-4xl sm:text-5xl font-extrabold tracking-tight">
+              ${PRICE}
+              <span className="text-lg font-semibold opacity-80">/month</span>
+            </p>
+            <p className="mt-2 opacity-85">
+              {isActive
+                ? `Renews on ${fmtDate(subscription?.next_bill)}`
+                : status === "canceled"
+                ? "Your plan was cancelled. Resubscribe any time to switch your portal back on."
+                : status === "past_due" || status === "unpaid"
+                ? "Your last payment didn't go through. Update your card to keep things running."
+                : "Everything you need to run your student career portal."}
+            </p>
           </div>
-        )}
 
-        {/* Canceled Subscription Alert */}
-        {isSubscriptionCanceled && (
-          <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
-            <div className="flex">
-              <div className="flex-shrink-0">
-                <FaExclamationTriangle className="h-5 w-5 text-yellow-400" />
-              </div>
-              <div className="ml-3">
-                <p className="text-sm text-yellow-700">
-                  <span className="font-medium">
-                    Your subscription has been canceled.
-                  </span>{" "}
-                  You can resubscribe to regain access to all features.
-                </p>
-                <div className="mt-2">
-                  <button
-                    onClick={handleSubscribe}
-                    disabled={processing}
-                    className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded text-sm font-medium flex items-center"
-                  >
-                    {processing ? "Processing..." : "Subscribe Again"}
-                    <FaArrowRight className="ml-2" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column - Current Subscription & Plan Details */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* Current/Previous Subscription Card */}
-            {hasPreviousSubscription && (
-              <div className="bg-white rounded-xl shadow-md p-6">
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-lg font-medium text-gray-900">
-                    {isSubscriptionActive
-                      ? "Current Subscription"
-                      : "Previous Subscription"}
-                  </h2>
-                  <span
-                    className={`px-3 py-1 rounded-full text-sm font-medium border ${getStatusColor(
-                      subscription?.subscription_status
-                    )}`}
-                  >
-                    {getStatusText(subscription?.subscription_status)}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                      $25 {subscription?.subscription_plan}
-                    </h3>
-
-                    {isSubscriptionActive && (
-                      <div className="mb-4">
-                        <p className="text-sm text-gray-600">
-                          Next billing date
-                        </p>
-                        <p className="text-gray-900 font-medium">
-                          {new Date(
-                            subscription?.next_bill
-                          ).toLocaleDateString()}
-                        </p>
-                      </div>
-                    )}
-
-                    {/* {isSubscriptionCanceled && subscription.canceled_at && (
-                      <div className="mb-4">
-                        <p className="text-sm text-gray-600">Canceled on</p>
-                        <p className="text-gray-900 font-medium">
-                          {new Date(subscription.canceled_at).toLocaleDateString()}
-                        </p>
-                      </div>
-                    )} */}
-
-                    <div>
-                      <p className="text-sm text-gray-600">Billing cycle</p>
-                      <p className="text-gray-900 font-medium capitalize">
-                        {subscription.subscription_plan}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="mb-4">
-                      <p className="text-sm text-gray-600">
-                        {isSubscriptionActive
-                          ? "Current plan"
-                          : "Previous plan"}
-                      </p>
-                      <p className="text-2xl font-bold text-gray-900">
-                        $25
-                        <span className="text-sm font-normal text-gray-600">
-                          /month
-                        </span>
-                      </p>
-                    </div>
-
-                    {isSubscriptionActive ? (
-                      <>
-                        <button
-                          onClick={handlePortal}
-                          disabled={processing}
-                          className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center mb-3"
-                        >
-                          <FaCreditCard className="mr-2" />
-                          {processing ? "Processing..." : "Manage Subscription"}
-                        </button>
-                        <p className="text-xs text-gray-500 text-center">
-                          Update payment method or cancel subscription
-                        </p>
-                      </>
-                    ) : (
-                      <button
-                        onClick={handleSubscribe}
-                        disabled={processing}
-                        className="w-full px-4 py-2 bg-blue-800 text-white rounded-lg hover:bg-blue-900 transition-colors flex items-center justify-center mb-3"
-                      >
-                        <FaCrown className="mr-2" />
-                        {processing ? "Processing..." : "Subscribe Again"}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
+          <div className="flex flex-col gap-2 md:w-60">
+            {isActive || status === "past_due" || status === "unpaid" ? (
+              <Button variant="white" onClick={handlePortal} disabled={processing}>
+                <CreditCard className="h-4 w-4" />
+                {processing ? "Opening…" : "Manage billing"}
+              </Button>
+            ) : (
+              <Button variant="white" onClick={handleSubscribe} disabled={processing}>
+                {processing ? "Opening checkout…" : isFirstTime ? "Start subscription" : "Subscribe again"}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
             )}
-
-            {/* Plan Features */}
-            <div className="bg-white rounded-xl shadow-md p-6">
-              <h2 className="text-lg font-medium text-gray-900 mb-6">
-                {isSubscriptionActive
-                  ? "Your Plan Includes"
-                  : "Subscription Plan"}
-              </h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {planFeatures.map((feature, index) => (
-                  <div key={index} className="flex items-center">
-                    <FaCheck className="text-green-500 mr-3 flex-shrink-0" />
-                    <span className="text-gray-700">{feature}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                <div className="flex items-start">
-                  <FaCrown className="text-blue-800 text-lg mr-3 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <h4 className="font-medium text-blue-900 mb-1">
-                      Unlimited Usage
-                    </h4>
-                    <p className="text-blue-800 text-sm">
-                      {isSubscriptionActive
-                        ? "Your monthly subscription includes unlimited assessments and team members. No hidden fees or per-seat charges."
-                        : "Subscribe today to get unlimited assessments and team members. No hidden fees or per-seat charges."}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Subscribe CTA for first-time users and canceled subscriptions */}
-              {!isSubscriptionActive && (
-                <div className="mt-6 text-center">
-                  <button
-                    onClick={handleSubscribe}
-                    disabled={processing}
-                    className="px-6 py-3 bg-blue-800 text-white rounded-lg hover:bg-blue-900 transition-colors font-medium flex items-center justify-center mx-auto"
-                  >
-                    <FaCrown className="mr-2" />
-                    {processing
-                      ? "Processing..."
-                      : isFirstTimeUser
-                      ? "Start Subscription - $29/month"
-                      : "Subscribe Again - $29/month"}
-                  </button>
-                  <p className="text-sm text-gray-500 mt-2">
-                    {isFirstTimeUser
-                      ? "Start your subscription to unlock all features"
-                      : "Resubscribe to regain access to all features"}
-                  </p>
-                </div>
-              )}
-            </div>
+            <p className="text-xs opacity-75 text-center">
+              {isActive
+                ? "Update your card, download invoices or cancel"
+                : "Secure checkout with Stripe · cancel anytime"}
+            </p>
           </div>
+        </div>
+      </section>
 
-          {/* Right Column - Actions & History */}
-          <div className="space-y-8">
-            {/* Quick Actions */}
-            <div className="bg-white rounded-xl shadow-md p-6">
-              <h3 className="text-lg font-medium text-gray-900 mb-4">
-                Quick Actions
-              </h3>
-              <div className="space-y-3">
-                {isSubscriptionActive ? (
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* What's included */}
+        <Card className="p-6 lg:col-span-2">
+          <SectionTitle
+            title={isActive ? "Your plan includes" : "What you get"}
+            subtitle="Everything, for one flat price"
+          />
+          <div className="grid sm:grid-cols-2 gap-3">
+            {planFeatures.map((f) => (
+              <div
+                key={f.text}
+                className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3"
+              >
+                <span className="text-xl">{f.emoji}</span>
+                <span className="text-sm font-medium text-slate-700">{f.text}</span>
+                <Check className="ml-auto h-4 w-4 text-emerald-500" />
+              </div>
+            ))}
+          </div>
+          <div
+            className="mt-4 flex items-start gap-3 rounded-2xl p-4"
+            style={{ background: tint(brand.primary, 0.07) }}
+          >
+            <IconBlob icon={InfinityIcon} color={brand.primary} size="sm" />
+            <p className="text-sm text-slate-600">
+              <span className="font-semibold text-slate-800">Unlimited usage.</span>{" "}
+              Unlimited assessments and team members. No hidden fees or per-seat
+              charges.
+            </p>
+          </div>
+        </Card>
+
+        {/* Right column */}
+        <div className="space-y-6">
+          <Card className="p-6">
+            <SectionTitle
+              title="Invoices"
+              action={
+                invoices.length > 0 && (
                   <button
                     onClick={handlePortal}
-                    disabled={processing}
-                    className="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors flex items-center"
+                    className="text-sm font-semibold hover:underline"
+                    style={{ color: brand.primary }}
                   >
-                    <FaCreditCard className="mr-3 text-gray-400" />
-                    <span>Billing Portal</span>
+                    View all
                   </button>
-                ) : (
-                  <button
-                    onClick={handleSubscribe}
-                    disabled={processing}
-                    className="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors flex items-center"
-                  >
-                    <FaCrown className="mr-3 text-gray-400" />
-                    <span>
-                      {isFirstTimeUser
-                        ? "Start Subscription"
-                        : "Subscribe Again"}
-                    </span>
-                  </button>
-                )}
-
-                {/* Only show invoices if user has billing history */}
-                {hasPreviousSubscription && (
-                  <button className="w-full text-left p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors flex items-center">
-                    <FaReceipt className="mr-3 text-gray-400" />
-                    <span>Download Invoices</span>
-                  </button>
-                )}
+                )
+              }
+            />
+            {invoices.length === 0 ? (
+              <div className="text-center py-6">
+                <p className="text-3xl">🧾</p>
+                <p className="mt-2 text-sm text-slate-500">
+                  {hasHistory ? "No invoices yet." : "Invoices appear here after you subscribe."}
+                </p>
               </div>
-            </div>
-
-            {/* Billing History - Only show if there are invoices */}
-            {invoices.length > 0 && (
-              <div className="bg-white rounded-xl shadow-md p-6">
-                <h3 className="text-lg font-medium text-gray-900 mb-4">
-                  Billing History
-                </h3>
-                <div className="space-y-4">
-                  {invoices.slice(0, 3).map((invoice) => (
-                    <div
-                      key={invoice.id}
-                      className="flex items-center justify-between py-2"
-                    >
-                      <div>
-                        <p className="font-medium text-gray-900">
-                          ${(invoice.amount / 100).toFixed(2)}
-                        </p>
-                        <p className="text-sm text-gray-500">
-                          {new Date(invoice.date).toLocaleDateString()}
-                        </p>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <span
-                          className={`px-2 py-1 rounded text-xs ${
-                            invoice.status === "paid"
-                              ? "bg-green-100 text-green-800"
-                              : "bg-yellow-100 text-yellow-800"
-                          }`}
-                        >
-                          {invoice.status}
-                        </span>
-                        <a
-                          href={invoice.pdf_url}
-                          className="text-blue-800 hover:text-blue-900 text-sm font-medium"
-                        >
-                          PDF
-                        </a>
-                      </div>
+            ) : (
+              <ul className="space-y-2">
+                {invoices.slice(0, 4).map((inv) => (
+                  <li
+                    key={inv.id}
+                    className="flex items-center gap-3 rounded-2xl px-3 py-2.5 hover:bg-slate-50"
+                  >
+                    <IconBlob icon={Receipt} tone="mint" size="sm" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-slate-900">
+                        ${(inv.amount / 100).toFixed(2)}
+                      </p>
+                      <p className="text-xs text-slate-500">{fmtDate(inv.date)}</p>
                     </div>
-                  ))}
-                  {invoices.length > 3 && (
-                    <button className="w-full text-center text-blue-800 hover:text-blue-900 font-medium py-2">
-                      View All Invoices
-                    </button>
-                  )}
-                </div>
-              </div>
+                    <Pill tone={inv.status === "paid" ? "mint" : "sun"}>{inv.status}</Pill>
+                    {inv.pdf_url && (
+                      <a
+                        href={inv.pdf_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-xl p-2 text-slate-400 hover:bg-white hover:text-slate-700"
+                        aria-label="Download PDF"
+                      >
+                        <FileDown className="h-4 w-4" />
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
             )}
+          </Card>
 
-            {/* Support Card */}
-            <div className="bg-blue-50 rounded-xl shadow-md p-6 border border-blue-200">
-              <div className="flex items-start">
-                <FaShieldAlt className="text-blue-800 text-xl mr-3 mt-1" />
-                <div>
-                  <h4 className="font-medium text-blue-900 mb-2">Need Help?</h4>
-                  <p className="text-blue-800 text-sm mb-3">
-                    Our support team is here to help with any billing questions.
-                  </p>
-                  <Link
-                    href="https://cybercareerpaths.as.me/"
-                    passHref
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <button className="text-blue-800 hover:text-blue-900 font-medium text-sm">
-                      Contact Support ›
-                    </button>
-                  </Link>
-                </div>
+          <Card className="p-6">
+            <div className="flex items-start gap-3">
+              <IconBlob icon={LifeBuoy} tone="peach" />
+              <div>
+                <p className="dash-display font-bold text-slate-900">Need a hand?</p>
+                <p className="mt-1 text-sm text-slate-500">
+                  Questions about billing? Book a quick chat with our team.
+                </p>
+                <a
+                  href="https://cybercareerpaths.as.me/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex items-center gap-1 text-sm font-semibold hover:gap-2 transition-all"
+                  style={{ color: brand.primary }}
+                >
+                  Contact support <ArrowRight className="h-4 w-4" />
+                </a>
               </div>
             </div>
-          </div>
+          </Card>
         </div>
       </div>
     </div>
   );
 };
 
-// Skeleton loader component
-const BillingSkeletonLoader = () => (
-  <div className="min-h-screen bg-gray-50 py-8">
-    <div className="mx-auto px-4">
-      <div className="animate-pulse">
-        <div className="h-8 bg-gray-200 rounded w-64 mb-2"></div>
-        <div className="h-4 bg-gray-200 rounded w-96 mb-8"></div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white rounded-xl p-6 h-64"></div>
-          </div>
-          <div className="space-y-6">
-            <div className="bg-white rounded-xl p-6 h-48"></div>
-            <div className="bg-white rounded-xl p-6 h-32"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-);
-
-export default BillingPage;
+// useSearchParams needs a Suspense boundary for production builds.
+export default function BillingPageWrapper() {
+  return (
+    <Suspense fallback={null}>
+      <BillingPage />
+    </Suspense>
+  );
+}

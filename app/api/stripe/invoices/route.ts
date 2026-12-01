@@ -1,16 +1,19 @@
 // app/api/stripe/invoices/route.ts
-import { NextResponse } from "next/server";
-import { createAdminClient } from "@/utils/supabaseAdmin";
+import { NextResponse, type NextRequest } from "next/server";
 import { stripe } from "@/utils/stripe";
+import { requireCompanyAdmin } from "@/utils/requireCompanyAdmin";
 
-export async function POST(req: Request) {
-  const { slug } = await req.json();
-  const supabase = createAdminClient();
+export async function POST(req: NextRequest) {
+  const { slug } = await req.json().catch(() => ({}));
 
-  const { data: company, error } = await supabase
+  // Only this company's own admin can see its invoices.
+  const auth = await requireCompanyAdmin(req, slug);
+  if (!auth.ok) return auth.response;
+
+  const { data: company, error } = await auth.db
     .from("companies")
     .select("stripe_customer_id")
-    .eq("slug", slug)
+    .eq("id", auth.company.id)
     .single();
 
   if (error || !company?.stripe_customer_id) {

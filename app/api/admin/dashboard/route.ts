@@ -314,40 +314,46 @@ export async function GET() {
     // 📊 TOP COMPANIES BY ASSESSMENT COUNT
     // -----------------------
 
-    // Get assessments with company data
-    const { data: topCompaniesData, error: topCompaniesError } = await supabase
-      .from("assessments")
-      .select(
-        `
-        company_id,
-        companies!inner (
-          id,
-          name,
-          slug
-        )
-      `
-      )
-      .not("company_id", "is", null);
+    // Two plain queries instead of an embedded join, so this doesn't depend on
+    // a foreign key between assessments and companies existing.
+    const [
+      { data: topCompaniesData, error: topCompaniesError },
+      { data: allCompanies, error: allCompaniesError },
+    ] = await Promise.all([
+      supabase
+        .from("assessments")
+        .select("company_id")
+        .not("company_id", "is", null),
+      supabase.from("companies").select("id, name, slug"),
+    ]);
 
-    if (topCompaniesError) {
-      console.error("Error fetching top companies data:", topCompaniesError);
-      throw topCompaniesError;
+    if (topCompaniesError || allCompaniesError) {
+      const err = topCompaniesError || allCompaniesError;
+      console.error("Error fetching top companies data:", err);
+      throw err;
     }
+
+    const companyById = new Map(
+      (allCompanies || []).map((c: any) => [c.id, c])
+    );
 
     // Count assessments per company
     const companyAssessmentCounts: {
-      [key: string]: { name: string; slug: string; count: number };
+      [key: string]: { id: string; name: string; slug: string; count: number };
     } = {};
 
-    topCompaniesData?.forEach((assessment) => {
+    topCompaniesData?.forEach((assessment: any) => {
       const companyId = assessment.company_id;
-      const companyName = assessment.companies?.name || "Unknown Company";
-      const companySlug = assessment.companies?.slug || "unknown";
+      const company = companyById.get(companyId) as any;
+      if (!company) return; // assessment for a deleted company
+      const companyName = company.name || "Unknown Company";
+      const companySlug = company.slug || "unknown";
 
       if (companyAssessmentCounts[companyId]) {
         companyAssessmentCounts[companyId].count++;
       } else {
         companyAssessmentCounts[companyId] = {
+          id: companyId,
           name: companyName,
           slug: companySlug,
           count: 1,
@@ -360,6 +366,7 @@ export async function GET() {
       .sort((a, b) => b.count - a.count)
       .slice(0, 5)
       .map((company) => ({
+        id: company.id,
         name: company.name,
         count: company.count,
         slug: company.slug,

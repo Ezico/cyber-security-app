@@ -1,280 +1,306 @@
 "use client";
 
-import {
-  Calendar,
-  Clipboard,
-  CreditCardIcon,
-  Edit,
-  EllipsisIcon,
-  GraduationCapIcon,
-  Hourglass,
-  SearchIcon,
-  UserCog,
-  Users,
-} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import {
+  Search,
+  X,
+  GraduationCap,
+  ClipboardCheck,
+  CalendarDays,
+  Mail,
+  Pencil,
+  ExternalLink,
+} from "lucide-react";
+import { useBrand, tint, onColor, initials } from "@/components/dashboard/brand";
+import { PLATFORM_BRAND } from "@/components/dashboard/AdminShell";
+import { Card, Button, EmptyState, Pill, Skeleton, type Tone } from "@/components/dashboard/ui";
 
 interface Company {
   id: string;
+  slug: string;
   name: string;
-  initials: string;
-  color: string;
-  status: "active" | "suspended" | "trial" | "expired";
-  joined: string;
-  users: number;
+  logo_url: string | null;
+  primary: string;
+  secondary: string;
+  status: string;
+  created_at: string;
+  next_bill: string | null;
+  plan: string | null;
+  admin: string | null;
   students: number;
   assessments: number;
-  plan: "Free" | "Pro" | "Enterprise";
-  expiry: string;
-  admin: string;
 }
 
-export default function CompaniesPage() {
-  const [companies, setCompanies] = useState<Company[]>([]);
-  const [filtered, setFiltered] = useState<Company[]>([]);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [planFilter, setPlanFilter] = useState("all");
-  const [loading, setLoading] = useState(true);
+const STATUS: Record<string, { label: string; tone: Tone }> = {
+  active: { label: "Active", tone: "mint" },
+  trialing: { label: "Trial", tone: "sky" },
+  past_due: { label: "Payment due", tone: "sun" },
+  unpaid: { label: "Unpaid", tone: "rose" },
+  incomplete: { label: "Incomplete", tone: "sun" },
+  canceled: { label: "Cancelled", tone: "rose" },
+  no_plan: { label: "No plan", tone: "lilac" },
+  closed: { label: "Closed", tone: "peach" },
+};
 
-  // Pagination state
+const FILTERS = [
+  { id: "all", label: "All", match: () => true },
+  { id: "active", label: "Active", match: (s: string) => s === "active" || s === "trialing" },
+  { id: "no_plan", label: "No plan", match: (s: string) => s === "no_plan" || s === "canceled" || s === "incomplete" },
+  { id: "issues", label: "Payment issue", match: (s: string) => s === "past_due" || s === "unpaid" },
+  { id: "closed", label: "Closed", match: (s: string) => s === "closed" },
+];
+
+const PAGE = 12;
+
+export default function CompaniesPage() {
+  const brand = useBrand();
+  const [companies, setCompanies] = useState<Company[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
   const [page, setPage] = useState(1);
-  const pageSize = 12;
 
   useEffect(() => {
-    async function fetchCompanies() {
+    (async () => {
       try {
-        setLoading(true);
         const res = await fetch("/api/admin/companies");
         const data = await res.json();
-        if (data.companies) {
-          setCompanies(data.companies);
-          setFiltered(data.companies);
-        }
-      } catch (err) {
-        console.error("Error fetching companies:", err);
+        if (!res.ok) throw new Error(data.error || "Failed to load companies");
+        setCompanies(data.companies || []);
+      } catch (e: any) {
+        setError(e.message);
       } finally {
         setLoading(false);
       }
-    }
-    fetchCompanies();
+    })();
   }, []);
 
-  // Apply search + filters
-  useEffect(() => {
-    let results = [...companies];
-
-    if (search) {
-      results = results.filter((c) =>
-        c.name.toLowerCase().includes(search.toLowerCase())
-      );
-    }
-
-    if (statusFilter !== "all") {
-      results = results.filter((c) => c.status === statusFilter);
-    }
-
-    if (planFilter !== "all") {
-      results = results.filter(
-        (c) => c.plan.toLowerCase() === planFilter.toLowerCase()
-      );
-    }
-
-    setFiltered(results);
-    setPage(1); // reset to first page when filtering
-  }, [search, statusFilter, planFilter, companies]);
-
-  // Pagination logic
-  const totalPages = Math.ceil(filtered.length / pageSize);
-  const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
-
-  function CompanyCardSkeleton() {
-    return (
-      <div className="bg-white rounded-lg card-shadow overflow-hidden p-6 animate-pulse">
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center">
-            <div className="w-12 h-12 rounded-lg bg-gray-200" />
-            <div className="ml-4 space-y-2">
-              <div className="h-4 w-32 bg-gray-200 rounded" />
-              <div className="h-3 w-20 bg-gray-200 rounded" />
-            </div>
-          </div>
-          <div className="h-5 w-5 bg-gray-200 rounded" />
-        </div>
-        <div className="space-y-3 mt-6">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-3 w-full bg-gray-200 rounded" />
-          ))}
-        </div>
-        <div className="border-t border-gray-200 px-6 py-4 mt-4 flex justify-between">
-          <div className="h-4 w-12 bg-gray-200 rounded" />
-          <div className="h-4 w-12 bg-gray-200 rounded" />
-          <div className="h-4 w-12 bg-gray-200 rounded" />
-        </div>
-      </div>
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const f = FILTERS.find((x) => x.id === filter)!;
+    return companies.filter(
+      (c) =>
+        f.match(c.status) &&
+        (!q ||
+          c.name.toLowerCase().includes(q) ||
+          c.slug.toLowerCase().includes(q) ||
+          (c.admin || "").toLowerCase().includes(q))
     );
-  }
+  }, [companies, search, filter]);
+
+  useEffect(() => setPage(1), [search, filter]);
+
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE));
+  const shown = filtered.slice((page - 1) * PAGE, page * PAGE);
+  const counts = Object.fromEntries(
+    FILTERS.map((f) => [f.id, companies.filter((c) => f.match(c.status)).length])
+  );
 
   return (
-    <div>
-      <main className="p-6">
-        {/* Filters and Search */}
-        <div className="bg-white rounded-lg card-shadow p-6 mb-6">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="relative flex-1 max-w-md">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <SearchIcon className=" text-gray-400" />
-              </div>
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
-                placeholder="Search companies..."
-              />
-            </div>
-          </div>
+    <div className="max-w-6xl mx-auto space-y-6 dash-enter">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 className="dash-display text-3xl font-extrabold text-slate-900 tracking-tight">
+            Companies 🏢
+          </h1>
+          <p className="text-slate-500 mt-1">
+            {companies.length} {companies.length === 1 ? "company" : "companies"} on the platform.
+          </p>
         </div>
+      </div>
 
-        {/* Company Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {loading ? (
-            // show this component 6 times
-            <>
-              {Array.from({ length: 6 }).map((_, i) => (
-                <CompanyCardSkeleton />
-              ))}
-            </>
-          ) : (
-            <>
-              {paginated.map((company) => (
-                <CompanyCard key={company.id} company={company} />
-              ))}
-
-              {paginated.length === 0 && (
-                <p className="col-span-full text-center text-gray-500">
-                  No companies found.
-                </p>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Pagination */}
-        {filtered.length > 0 && (
-          <div className="mt-8 flex items-center justify-between">
-            <div className="text-sm text-gray-700">
-              Showing{" "}
-              <span className="font-medium">{(page - 1) * pageSize + 1}</span>{" "}
-              to{" "}
-              <span className="font-medium">
-                {Math.min(page * pageSize, filtered.length)}
-              </span>{" "}
-              of <span className="font-medium">{filtered.length}</span>{" "}
-              companies
-            </div>
-            <div className="flex space-x-2">
+      <Card className="p-4">
+        <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name, link or admin email…"
+              className="h-11 w-full rounded-2xl bg-slate-50 border border-transparent pl-11 pr-10 text-sm placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 transition"
+              style={{ ["--tw-ring-color" as any]: tint(brand.primary, 0.2) }}
+            />
+            {search && (
               <button
-                disabled={page === 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="px-3 py-1 rounded-md bg-gray-200 text-gray-700 hover:bg-gray-300 disabled:opacity-50"
+                onClick={() => setSearch("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-200"
+                aria-label="Clear search"
               >
-                Previous
+                <X className="h-4 w-4" />
               </button>
-              {Array.from({ length: totalPages }, (_, i) => (
+            )}
+          </div>
+          <div className="flex gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1">
+            {FILTERS.map((f) => {
+              const active = filter === f.id;
+              return (
                 <button
-                  key={i}
-                  onClick={() => setPage(i + 1)}
-                  className={`px-3 py-1 rounded-md ${
-                    page === i + 1
-                      ? "bg-primary text-white"
-                      : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+                  key={f.id}
+                  onClick={() => setFilter(f.id)}
+                  className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-all ${
+                    active ? "shadow-sm" : "text-slate-500 hover:text-slate-800"
                   }`}
+                  style={active ? { background: brand.primary, color: onColor(brand.primary) } : undefined}
                 >
-                  {i + 1}
+                  {f.label}
+                  <span
+                    className={`rounded-full px-1.5 text-[11px] ${active ? "bg-white/25" : "bg-white text-slate-500"}`}
+                  >
+                    {counts[f.id]}
+                  </span>
                 </button>
-              ))}
-              <button
-                disabled={page === totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="px-3 py-1 rounded-md bg-gray-200 text-gray-700 hover:bg-gray-300 disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
+              );
+            })}
           </div>
-        )}
-      </main>
+        </div>
+      </Card>
+
+      {loading ? (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-72 rounded-3xl" />
+          ))}
+        </div>
+      ) : error ? (
+        <Card className="p-6">
+          <EmptyState emoji="📡" title="Couldn't load companies" body={error} />
+        </Card>
+      ) : shown.length === 0 ? (
+        <Card className="p-6">
+          {companies.length === 0 ? (
+            <EmptyState emoji="🌱" title="No companies yet" body="Companies appear here as soon as they sign up." />
+          ) : (
+            <EmptyState
+              emoji="🔍"
+              title="No matches"
+              body="No company fits that search or filter."
+              action={
+                <Button
+                  variant="soft"
+                  onClick={() => {
+                    setSearch("");
+                    setFilter("all");
+                  }}
+                >
+                  Clear filters
+                </Button>
+              }
+            />
+          )}
+        </Card>
+      ) : (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {shown.map((c) => (
+            <CompanyCard key={c.id} c={c} />
+          ))}
+        </div>
+      )}
+
+      {!loading && filtered.length > PAGE && (
+        <div className="flex items-center justify-between text-sm text-slate-500">
+          <span>
+            Showing {(page - 1) * PAGE + 1}–{Math.min(page * PAGE, filtered.length)} of {filtered.length}
+          </span>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>
+              Previous
+            </Button>
+            <Button variant="soft" size="sm" disabled={page === pages} onClick={() => setPage((p) => p + 1)}>
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-function CompanyCard({ company }: { company: Company }) {
+function CompanyCard({ c }: { c: Company }) {
+  const s = STATUS[c.status] ?? { label: c.status, tone: "sky" as Tone };
+  const fg = onColor(c.primary);
+  const joined = new Date(c.created_at).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+
   return (
-    <div className="bg-white rounded-lg card-shadow overflow-hidden">
-      <div className="p-6">
-        {/* Top Section */}
-        <div className="flex items-start justify-between mb-4">
-          <div className="flex items-center">
-            <div
-              className={`w-12 h-12 rounded-lg ${company.color} flex items-center justify-center text-white font-bold text-lg`}
+    <Card hover className="overflow-hidden flex flex-col">
+      {/* Brand banner */}
+      <div
+        className="relative h-20"
+        style={{ background: `linear-gradient(135deg, ${c.primary}, ${c.secondary})` }}
+      >
+        <div aria-hidden className="absolute -right-6 -top-8 h-24 w-24 rounded-full" style={{ background: tint(fg, 0.15) }} />
+        <div className="absolute right-3 top-3">
+          <Pill tone={s.tone}>{s.label}</Pill>
+        </div>
+      </div>
+
+      <div className="px-5 pb-5 -mt-8 flex-1 flex flex-col">
+        <div className="relative z-10 h-16 w-16 overflow-hidden rounded-2xl bg-white ring-4 ring-white shadow-sm grid place-items-center">
+          {c.logo_url ? (
+            <img src={c.logo_url} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <span
+              className="h-full w-full grid place-items-center dash-display text-xl font-bold"
+              style={{ background: c.primary, color: fg }}
             >
-              {company.initials}
-            </div>
-            <div className="ml-4">
-              <h3 className="font-semibold text-gray-900">{company.name}</h3>
-              <span className={`status-badge status-${company.status}`}>
-                {company.status}
-              </span>
-            </div>
-          </div>
-          <button className="text-gray-500 hover:text-gray-700">
-            <EllipsisIcon />
-          </button>
+              {initials(c.name)}
+            </span>
+          )}
         </div>
 
-        {/* Details */}
-        <div className="space-y-3 mt-6 text-sm text-gray-600">
-          <div className="flex items-center">
-            <Calendar className="w-5 text-gray-400" />
-            <span className="ml-2">Joined: {company.joined}</span>
+        <p className="dash-display mt-3 text-lg font-bold text-slate-900 truncate">{c.name}</p>
+        <p className="text-xs text-slate-400 truncate">/c/{c.slug}</p>
+
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="rounded-2xl bg-slate-50 px-3 py-2">
+            <p className="flex items-center gap-1 text-xs text-slate-500">
+              <GraduationCap className="h-3.5 w-3.5" /> Students
+            </p>
+            <p className="dash-display text-xl font-bold text-slate-900">{c.students}</p>
           </div>
-          <div className="flex items-center">
-            <Users className="w-5 text-gray-400" />
-            <span className="ml-2">Users: {company.users}</span>
-          </div>
-          <div className="flex items-center">
-            <GraduationCapIcon className=" text-gray-400" />
-            <span className="ml-2">Students: {company.students}</span>
-          </div>
-          <div className="flex items-center">
-            <Clipboard className=" text-gray-400" />
-            <span className="ml-2">Assessments: {company.assessments}</span>
-          </div>
-          <div className="flex items-center">
-            <CreditCardIcon className="text-gray-400" />
-            <span className="ml-2">Plan: {company.plan}</span>
-          </div>
-          <div className="flex items-center">
-            <Hourglass className="text-gray-400" />
-            <span className="ml-2">Expires: {company.expiry}</span>
-          </div>
-          <div className="flex items-center">
-            <UserCog className="text-gray-400" />
-            <span className="ml-2">Admin: {company.admin}</span>
+          <div className="rounded-2xl bg-slate-50 px-3 py-2">
+            <p className="flex items-center gap-1 text-xs text-slate-500">
+              <ClipboardCheck className="h-3.5 w-3.5" /> Assessments
+            </p>
+            <p className="dash-display text-xl font-bold text-slate-900">{c.assessments}</p>
           </div>
         </div>
-      </div>
 
-      {/* Actions */}
-      <div className="border-t border-gray-200 px-6 py-4 bg-gray-50 flex justify-between">
-        <Link href={`/admin/companies/${company.id}/edit`}>
-          <button className="text-blue-600 hover:text-blue-800 flex items-center">
-            <Edit className="w-4" /> Edit
-          </button>
-        </Link>
+        <div className="mt-4 space-y-1.5 text-sm text-slate-500">
+          <p className="flex items-center gap-2 truncate">
+            <Mail className="h-4 w-4 text-slate-400 shrink-0" />
+            <span className="truncate">{c.admin || "No admin email"}</span>
+          </p>
+          <p className="flex items-center gap-2">
+            <CalendarDays className="h-4 w-4 text-slate-400 shrink-0" /> Joined {joined}
+          </p>
+        </div>
+
+        <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2">
+          <Link
+            href={`/admin/companies/${c.id}/edit`}
+            className="flex-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition hover:brightness-95"
+            style={{ background: tint(PLATFORM_BRAND.primary, 0.08), color: PLATFORM_BRAND.primary }}
+          >
+            <Pencil className="h-4 w-4" /> Manage
+          </Link>
+          <a
+            href={`/c/${c.slug}/assessment`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            aria-label="Open portal"
+            title="Open student portal"
+          >
+            <ExternalLink className="h-4 w-4" />
+          </a>
+        </div>
       </div>
-    </div>
+    </Card>
   );
 }

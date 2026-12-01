@@ -12,7 +12,9 @@ type Fail = { ok: false; response: NextResponse };
 
 /**
  * Server-side check that the signed-in user may manage the company `slug`:
- * a company_admin whose users.company_id is that company, or a super_admin.
+ * a company_admin whose users.company_id is that company. Super admins are
+ * deliberately not allowed: they manage companies through /api/admin, and
+ * don't act inside a company's own account (billing, settings, closing).
  * Reads the same `sb-access-token` cookie the middleware uses.
  * On success returns a service-role client for the writes.
  */
@@ -56,8 +58,7 @@ export async function requireCompanyAdmin(
     .maybeSingle();
 
   const allowed =
-    profile?.role === "super_admin" ||
-    (profile?.role === "company_admin" && profile.company_id === company.id);
+    profile?.role === "company_admin" && profile.company_id === company.id;
   if (!allowed) return fail(403, "You don't have access to this company");
 
   return { ok: true, userId: user.id, company, db };

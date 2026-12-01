@@ -3,18 +3,27 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import {
-  FaSearch,
-  FaUserPlus,
-  FaEnvelope,
-  FaPhone,
-  FaCalendar,
-  FaUser,
-  FaEllipsisV,
-  FaChartLine,
-  FaBriefcase,
-  FaClipboardCheck,
-} from "react-icons/fa";
+  Search,
+  Mail,
+  Phone,
+  CalendarDays,
+  ClipboardList,
+  Cpu,
+  Palette,
+  PhoneCall,
+  X,
+} from "lucide-react";
 import { createAdminClient } from "@/utils/supabaseAdmin";
+import { useBrand, tint, onColor, initials } from "@/components/dashboard/brand";
+import {
+  Card,
+  StatCard,
+  Button,
+  EmptyState,
+  Pill,
+  Skeleton,
+  type Tone,
+} from "@/components/dashboard/ui";
 
 interface Student {
   id: string;
@@ -30,13 +39,56 @@ interface Student {
   company_id: string | null;
 }
 
+const scoreTone = (score: number): Tone =>
+  score >= 80 ? "mint" : score >= 60 ? "sun" : "rose";
+
+function Chips<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; label: string }[];
+}) {
+  const brand = useBrand();
+  return (
+    <div className="inline-flex rounded-2xl bg-slate-100 p-1">
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <button
+            key={o.value}
+            onClick={() => onChange(o.value)}
+            className={`rounded-xl px-3 py-1.5 text-sm font-semibold transition-all whitespace-nowrap ${
+              active ? "shadow-sm" : "text-slate-500 hover:text-slate-800"
+            }`}
+            style={
+              active
+                ? { background: brand.primary, color: onColor(brand.primary) }
+                : undefined
+            }
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function StudentsPage() {
+  const brand = useBrand();
   const [students, setStudents] = useState<Student[]>([]);
   const [filteredStudents, setFilteredStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState<string>("all");
-  const [scheduleCallFilter, setScheduleCallFilter] = useState<string>("all");
+  const [roleFilter, setRoleFilter] = useState<
+    "all" | "technical" | "non-technical"
+  >("all");
+  const [scheduleCallFilter, setScheduleCallFilter] = useState<
+    "all" | "scheduled" | "not-scheduled"
+  >("all");
   const [company, setCompany] = useState<any>(null);
   const params = useParams();
   const slug = params.id as string;
@@ -46,7 +98,6 @@ export default function StudentsPage() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        // Step 1: Get company by slug
         const { data: companyData, error: companyError } = await supabase
           .from("companies")
           .select("id, name, slug")
@@ -58,26 +109,12 @@ export default function StudentsPage() {
           setLoading(false);
           return;
         }
-
         setCompany(companyData);
 
-        // Step 2: Get assessments for this company
         const { data: assessments, error: assessmentsError } = await supabase
           .from("assessments")
           .select(
-            `
-            id,
-            name,
-            email,
-            mobile_contact,
-            recommended_role,
-            role_category,
-            match_score,
-            created_at,
-            completed_at,
-            schedule_call,
-            company_id
-          `
+            "id, name, email, mobile_contact, recommended_role, role_category, match_score, created_at, completed_at, schedule_call, company_id"
           )
           .eq("company_id", companyData.id)
           .order("created_at", { ascending: false });
@@ -88,23 +125,21 @@ export default function StudentsPage() {
           return;
         }
 
-        // Transform assessments to Student format
-        const studentsData: Student[] = assessments.map((assessment) => ({
-          id: assessment.id,
-          name: assessment.name || "Unknown Student",
-          email: assessment.email || "No email",
-          mobile_contact: assessment.mobile_contact || "No phone",
-          recommended_role: assessment.recommended_role,
-          role_category: assessment.role_category,
-          match_score: assessment.match_score,
-          created_at: assessment.created_at,
-          completed_at: assessment.completed_at,
-          schedule_call: assessment.schedule_call || false,
-          company_id: assessment.company_id,
+        const studentsData: Student[] = assessments.map((a: any) => ({
+          id: a.id,
+          name: a.name || "Unknown student",
+          email: a.email || "",
+          mobile_contact: a.mobile_contact || "",
+          recommended_role: a.recommended_role,
+          role_category: a.role_category,
+          match_score: a.match_score,
+          created_at: a.created_at,
+          completed_at: a.completed_at,
+          schedule_call: a.schedule_call || false,
+          company_id: a.company_id,
         }));
 
         setStudents(studentsData);
-
         setFilteredStudents(studentsData);
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -113,94 +148,45 @@ export default function StudentsPage() {
       }
     };
 
-    if (slug) {
-      fetchData();
-    }
+    if (slug) fetchData();
   }, [slug]);
 
-  // Filter students based on search and filters
+  // Search + filters
   useEffect(() => {
     let results = students;
-
     if (searchQuery) {
-      const query = searchQuery.toLowerCase();
+      const q = searchQuery.toLowerCase();
       results = results.filter(
-        (student) =>
-          student.name.toLowerCase().includes(query) ||
-          student.email.toLowerCase().includes(query) ||
-          student.recommended_role.toLowerCase().includes(query) ||
-          student.mobile_contact.includes(query)
+        (s) =>
+          s.name.toLowerCase().includes(q) ||
+          s.email.toLowerCase().includes(q) ||
+          (s.recommended_role || "").toLowerCase().includes(q) ||
+          s.mobile_contact.includes(q)
       );
     }
-
     if (roleFilter !== "all") {
-      results = results.filter(
-        (student) => student.role_category === roleFilter
-      );
+      results = results.filter((s) => s.role_category === roleFilter);
     }
-
     if (scheduleCallFilter !== "all") {
-      const scheduleCallValue = scheduleCallFilter === "scheduled";
-      results = results.filter(
-        (student) => student.schedule_call === scheduleCallValue
-      );
+      const want = scheduleCallFilter === "scheduled";
+      results = results.filter((s) => s.schedule_call === want);
     }
-
     setFilteredStudents(results);
   }, [searchQuery, roleFilter, scheduleCallFilter, students]);
 
-  const getMatchScoreColor = (score: number) => {
-    if (score >= 80) return "bg-green-100 text-green-800";
-    if (score >= 60) return "bg-yellow-100 text-yellow-800";
-    return "bg-red-100 text-red-800";
+  const clearFilters = () => {
+    setSearchQuery("");
+    setRoleFilter("all");
+    setScheduleCallFilter("all");
   };
 
-  const getRoleCategoryBadge = (category: string) => {
-    const isTechnical = category === "technical";
-    return (
-      <span
-        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-          isTechnical
-            ? "bg-blue-100 text-blue-800"
-            : "bg-purple-100 text-purple-800"
-        }`}
-      >
-        {isTechnical ? "Technical" : "Non-Technical"}
-      </span>
-    );
-  };
-
-  const getScheduleCallBadge = (scheduled: boolean) => {
-    return (
-      <span
-        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-          scheduled
-            ? "bg-orange-100 text-orange-800"
-            : "bg-gray-100 text-gray-800"
-        }`}
-      >
-        {scheduled ? "Call Scheduled" : "No Call"}
-      </span>
-    );
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+  const formatDate = (d: string) =>
+    new Date(d).toLocaleDateString("en-US", {
       year: "numeric",
       month: "short",
       day: "numeric",
     });
-  };
 
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase();
-  };
-
-  // Calculate statistics
   const totalStudents = students.length;
   const technicalStudents = students.filter(
     (s) => s.role_category === "technical"
@@ -210,322 +196,308 @@ export default function StudentsPage() {
   ).length;
   const scheduledCalls = students.filter((s) => s.schedule_call).length;
 
+  const RoleBadge = ({ category }: { category: string }) =>
+    category === "technical" ? (
+      <Pill tone="sky">
+        <Cpu className="h-3 w-3" /> Technical
+      </Pill>
+    ) : (
+      <Pill tone="lilac">
+        <Palette className="h-3 w-3" /> Non-technical
+      </Pill>
+    );
+
+  const CallBadge = ({ scheduled }: { scheduled: boolean }) =>
+    scheduled ? (
+      <Pill tone="peach">
+        <PhoneCall className="h-3 w-3" /> Wants a call
+      </Pill>
+    ) : (
+      <span className="text-xs font-medium text-slate-400">No call</span>
+    );
+
+  const Avatar = ({ name }: { name: string }) => (
+    <div
+      className="h-11 w-11 shrink-0 rounded-2xl grid place-items-center text-sm font-bold"
+      style={{ background: tint(brand.primary, 0.12), color: brand.primary }}
+    >
+      {initials(name)}
+    </div>
+  );
+
+  const Contact = ({ s }: { s: Student }) => (
+    <div className="space-y-1 text-sm">
+      {s.email ? (
+        <a
+          href={`mailto:${s.email}`}
+          className="flex items-center gap-2 text-slate-700 hover:underline"
+        >
+          <Mail className="h-3.5 w-3.5 text-slate-400" /> {s.email}
+        </a>
+      ) : (
+        <span className="flex items-center gap-2 text-slate-400">
+          <Mail className="h-3.5 w-3.5" /> No email
+        </span>
+      )}
+      {s.mobile_contact ? (
+        <a
+          href={`tel:${s.mobile_contact}`}
+          className="flex items-center gap-2 text-slate-500 hover:underline"
+        >
+          <Phone className="h-3.5 w-3.5 text-slate-400" /> {s.mobile_contact}
+        </a>
+      ) : (
+        <span className="flex items-center gap-2 text-slate-400">
+          <Phone className="h-3.5 w-3.5" /> No phone
+        </span>
+      )}
+    </div>
+  );
+
+  const filtersActive =
+    !!searchQuery || roleFilter !== "all" || scheduleCallFilter !== "all";
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">
-            Student Assessments
-          </h1>
-          <p className="text-gray-600">
-            View and manage all student assessment results for{" "}
-            {company?.name || "your company"}
-          </p>
-        </div>
+    <div className="max-w-6xl mx-auto space-y-6 dash-enter">
+      {/* Header */}
+      <div>
+        <h1 className="dash-display text-3xl font-extrabold text-slate-900 tracking-tight">
+          Students 🎓
+        </h1>
+        <p className="text-slate-500 mt-1">
+          Everyone who took the assessment through{" "}
+          {company?.name || "your portal"}, and where they matched.
+        </p>
+      </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-xl shadow-md p-6">
-            <div className="flex items-center">
-              <div className="rounded-lg bg-blue-100 p-3">
-                <FaUser className="h-6 w-6 text-blue-600" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">
-                  Total Assessments
-                </p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {totalStudents}
-                </p>
-              </div>
-            </div>
-          </div>
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          label="Assessments"
+          value={totalStudents}
+          icon={ClipboardList}
+          tone="sky"
+        />
+        <StatCard
+          label="Technical"
+          value={technicalStudents}
+          icon={Cpu}
+          tone="mint"
+        />
+        <StatCard
+          label="Non-technical"
+          value={nonTechnicalStudents}
+          icon={Palette}
+          tone="lilac"
+        />
+        <StatCard
+          label="Want a call"
+          value={scheduledCalls}
+          icon={PhoneCall}
+          tone="peach"
+        />
+      </div>
 
-          <div className="bg-white rounded-xl shadow-md p-6">
-            <div className="flex items-center">
-              <div className="rounded-lg bg-green-100 p-3">
-                <FaBriefcase className="h-6 w-6 text-green-600" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">
-                  Technical Roles
-                </p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {technicalStudents}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl shadow-md p-6">
-            <div className="flex items-center">
-              <div className="rounded-lg bg-purple-100 p-3">
-                <FaBriefcase className="h-6 w-6 text-purple-600" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">
-                  Non-Technical
-                </p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {nonTechnicalStudents}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl shadow-md p-6">
-            <div className="flex items-center">
-              <div className="rounded-lg bg-orange-100 p-3">
-                <FaClipboardCheck className="h-6 w-6 text-orange-600" />
-              </div>
-              <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600">
-                  Call Scheduled
-                </p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {scheduledCalls}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Search and Filters */}
-        <div className="bg-white rounded-xl shadow-md p-6 mb-6">
-          <div className="flex flex-col lg:flex-row gap-4">
-            {/* Search Bar */}
-            <div className="flex-1 relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <FaSearch className="h-5 w-5 text-gray-400" />
-              </div>
-              <input
-                type="text"
-                placeholder="Search students by name, email, role, or phone..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
-              />
-            </div>
-
-            {/* Filters */}
-            <div className="flex gap-4">
-              <select
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
+      {/* Search + filters */}
+      <Card className="p-4">
+        <div className="flex flex-col xl:flex-row gap-3 xl:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search by name, email, role or phone…"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-11 w-full rounded-2xl bg-slate-50 border border-transparent pl-11 pr-10 text-sm placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-4 transition"
+              style={{ ["--tw-ring-color" as any]: tint(brand.primary, 0.2) }}
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-200"
+                aria-label="Clear search"
               >
-                <option value="all">All Roles</option>
-                <option value="technical">Technical</option>
-                <option value="non-technical">Non-Technical</option>
-              </select>
-
-              <select
-                value={scheduleCallFilter}
-                onChange={(e) => setScheduleCallFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
-              >
-                <option value="all">All Calls</option>
-                <option value="scheduled">Call Scheduled</option>
-                <option value="not-scheduled">No Call</option>
-              </select>
-            </div>
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Chips
+              value={roleFilter}
+              onChange={setRoleFilter}
+              options={[
+                { value: "all", label: "All roles" },
+                { value: "technical", label: "Technical" },
+                { value: "non-technical", label: "Non-technical" },
+              ]}
+            />
+            <Chips
+              value={scheduleCallFilter}
+              onChange={setScheduleCallFilter}
+              options={[
+                { value: "all", label: "All" },
+                { value: "scheduled", label: "Wants a call" },
+                { value: "not-scheduled", label: "No call" },
+              ]}
+            />
           </div>
         </div>
+      </Card>
 
-        {/* Students Table */}
-        <div className="bg-white rounded-xl shadow-md overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Student
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Contact
-                  </th>
-
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Score
-                  </th>
-
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Role Type
-                  </th>
-
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Enrolled At
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Call Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {loading ? (
-                  // Skeleton Loaders
-                  Array.from({ length: 5 }).map((_, index) => (
-                    <tr key={index}>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          <div className="h-10 w-10 bg-gray-200 rounded-full animate-pulse"></div>
-                          <div className="ml-4">
-                            <div className="h-4 bg-gray-200 rounded w-32 animate-pulse mb-2"></div>
-                            <div className="h-3 bg-gray-200 rounded w-24 animate-pulse"></div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="h-4 bg-gray-200 rounded w-40 animate-pulse mb-2"></div>
-                        <div className="h-3 bg-gray-200 rounded w-32 animate-pulse"></div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="h-4 bg-gray-200 rounded w-28 animate-pulse"></div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="h-6 bg-gray-200 rounded w-16 animate-pulse"></div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="h-6 bg-gray-200 rounded w-24 animate-pulse"></div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="h-4 bg-gray-200 rounded w-24 animate-pulse"></div>
-                      </td>
-                    </tr>
-                  ))
-                ) : filteredStudents.length === 0 ? (
-                  // Empty State
-                  <tr>
-                    <td colSpan={8} className="px-6 py-24 text-center">
-                      {students.length === 0 ? (
-                        <div className="text-center">
-                          <FaUser className="mx-auto h-12 w-12 text-gray-400" />
-                          <h3 className="mt-4 text-lg font-medium text-gray-900">
-                            No students available
-                          </h3>
-                          <p className="mt-2 text-gray-500">
-                            No students have completed assessments for your
-                            company yet. Share your portal link to get started.
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="text-center">
-                          <FaSearch className="mx-auto h-12 w-12 text-gray-400" />
-                          <h3 className="mt-4 text-lg font-medium text-gray-900">
-                            No students found
-                          </h3>
-                          <p className="mt-2 text-gray-500">
-                            No students match your search criteria. Try
-                            adjusting your search or filters.
-                          </p>
-                          <button
-                            onClick={() => {
-                              setSearchQuery("");
-                              setRoleFilter("all");
-                              setScheduleCallFilter("all");
-                            }}
-                            className="mt-4 px-4 py-2 text-blue-800 border border-blue-800 rounded-lg hover:bg-blue-50 transition-colors"
-                          >
-                            Clear filters
-                          </button>
-                        </div>
-                      )}
-                    </td>
+      {/* List */}
+      <Card className="overflow-hidden">
+        {loading ? (
+          <div className="p-6 space-y-4">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-4">
+                <Skeleton className="h-11 w-11" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-4 w-1/3" />
+                  <Skeleton className="h-3 w-1/4" />
+                </div>
+                <Skeleton className="h-6 w-20 rounded-full" />
+              </div>
+            ))}
+          </div>
+        ) : filteredStudents.length === 0 ? (
+          students.length === 0 ? (
+            <EmptyState
+              emoji="🌱"
+              title="No students yet"
+              body="Once students complete the assessment from your portal link, they'll show up here."
+            />
+          ) : (
+            <EmptyState
+              emoji="🔍"
+              title="No matches"
+              body="Nobody fits those filters. Try a different search."
+              action={
+                <Button variant="soft" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              }
+            />
+          )
+        ) : (
+          <>
+            {/* Desktop table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="min-w-full">
+                <thead>
+                  <tr className="text-left text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    <th className="px-6 py-4">Student</th>
+                    <th className="px-6 py-4">Contact</th>
+                    <th className="px-6 py-4">Match</th>
+                    <th className="px-6 py-4">Track</th>
+                    <th className="px-6 py-4">Taken</th>
+                    <th className="px-6 py-4">Call</th>
                   </tr>
-                ) : (
-                  // Student Rows
-                  filteredStudents.map((student) => (
-                    <tr key={student.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
-                            <span className="text-blue-800 font-medium text-sm">
-                              {getInitials(student.name)}
-                            </span>
-                          </div>
-                          <div className="ml-4">
-                            <div className="text-sm font-medium text-gray-900">
-                              {student.name}
-                            </div>
-                            {/* <div className="text-sm text-gray-500">
-                              ID: {student.id}
-                            </div> */}
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredStudents.map((s) => (
+                    <tr
+                      key={s.id}
+                      className="transition-colors hover:bg-slate-50/70"
+                    >
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <Avatar name={s.name} />
+                          <div className="min-w-0">
+                            <p className="font-semibold text-slate-900 truncate">
+                              {s.name}
+                            </p>
+                            <p className="text-sm text-slate-500 truncate">
+                              {s.recommended_role}
+                            </p>
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900 flex items-center">
-                          <FaEnvelope className="h-4 w-4 text-gray-400 mr-2" />
-                          {student.email}
-                        </div>
-                        <div className="text-sm text-gray-500 flex items-center mt-1">
-                          <FaPhone className="h-3 w-3 text-gray-400 mr-2" />
-                          {student.mobile_contact}
-                        </div>
+                        <Contact s={s} />
                       </td>
-                      {/* <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">
-                          {student.recommended_role}
-                        </div>
-                      </td> */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getMatchScoreColor(
-                            student.match_score
-                          )}`}
-                        >
-                          <FaChartLine className="h-3 w-3 mr-1" />
-                          {student.match_score}%
+                      <td className="px-6 py-4">
+                        <Pill tone={scoreTone(s.match_score)}>
+                          {s.match_score}%
+                        </Pill>
+                      </td>
+                      <td className="px-6 py-4">
+                        <RoleBadge category={s.role_category} />
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
+                        <span className="inline-flex items-center gap-2">
+                          <CalendarDays className="h-4 w-4 text-slate-400" />
+                          {formatDate(s.created_at)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {getRoleCategoryBadge(student.role_category)}
+                      <td className="px-6 py-4">
+                        <CallBadge scheduled={s.schedule_call} />
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        <div className="flex items-center">
-                          <FaCalendar className="h-4 w-4 text-gray-400 mr-2" />
-                          {formatDate(student.created_at)}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {getScheduleCallBadge(student.schedule_call)}
-                      </td>
-                      {/* <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <button className="text-gray-400 hover:text-gray-600 p-2 rounded-lg hover:bg-gray-100">
-                          <FaEllipsisV className="h-4 w-4" />
-                        </button>
-                      </td> */}
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Pagination */}
-          {!loading && filteredStudents.length > 0 && (
-            <div className="px-6 py-4 border-t border-gray-200">
-              <div className="flex items-center justify-between">
-                <div className="text-sm text-gray-700">
-                  Showing <span className="font-medium">1</span> to{" "}
-                  <span className="font-medium">{filteredStudents.length}</span>{" "}
-                  of <span className="font-medium">{students.length}</span>{" "}
-                  results
-                </div>
-                <div className="flex space-x-2">
-                  <button className="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
-                    Previous
-                  </button>
-                  <button className="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
-                    Next
-                  </button>
-                </div>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          )}
-        </div>
-      </div>
+
+            {/* Mobile cards */}
+            <ul className="md:hidden divide-y divide-slate-100">
+              {filteredStudents.map((s) => (
+                <li key={s.id} className="p-4">
+                  <div className="flex items-start gap-3">
+                    <Avatar name={s.name} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-slate-900 truncate">
+                            {s.name}
+                          </p>
+                          <p className="text-sm text-slate-500 truncate">
+                            {s.recommended_role}
+                          </p>
+                        </div>
+                        <Pill tone={scoreTone(s.match_score)}>
+                          {s.match_score}%
+                        </Pill>
+                      </div>
+                      <div className="mt-3">
+                        <Contact s={s} />
+                      </div>
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <RoleBadge category={s.role_category} />
+                        <CallBadge scheduled={s.schedule_call} />
+                        <span className="text-xs text-slate-400 ml-auto">
+                          {formatDate(s.created_at)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex items-center justify-between border-t border-slate-100 px-6 py-4 text-sm text-slate-500">
+              <span>
+                Showing{" "}
+                <span className="font-semibold text-slate-800">
+                  {filteredStudents.length}
+                </span>{" "}
+                of{" "}
+                <span className="font-semibold text-slate-800">
+                  {students.length}
+                </span>
+              </span>
+              {filtersActive && (
+                <button
+                  onClick={clearFilters}
+                  className="font-semibold hover:underline"
+                  style={{ color: brand.primary }}
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+          </>
+        )}
+      </Card>
     </div>
   );
 }
